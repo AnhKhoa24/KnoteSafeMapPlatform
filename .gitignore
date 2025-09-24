@@ -1,0 +1,41 @@
+# Build output
+bin/
+obj/
+*.log
+*.db
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio
+.vs/
+*.ncrunch*
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# Docker
+*.pid
+*.seed
+*.pid.lock
+*.tar
+docker-compose.override.yml
+.env
+.env.*
+mongo-data/
+DataBackup/
+.containers/
+
+Frontend
+
+# Node 
+node_modules/
+dist/
+build/
+
+# IDE configs
+.vscode/
+.idea/

@@ -1,0 +1,11 @@
+﻿POST http://localhost:6000/auth-api/Auth/register
+Content-Type: application/json
+
+{
+   "firstName": "Khoa",
+   "lastName": "Huynh",
+   "email" : "khoaxxxx@gmail.com",
+   "userName": "khoa123",
+   "password" : "123",
+   "ipAddress" : "172.168.0.0.1"
+}

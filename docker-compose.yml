@@ -1,0 +1,101 @@
+name: KNote
+services:
+  gateway:
+    image: ${DOCKER_REGISTRY-}gateway
+    build:
+      context: .
+      dockerfile: Gateway/Gateway/Dockerfile
+    ports:
+        - "6000:6000"
+        - "6001:6001"
+    networks:
+        - proxybackend
+
+  homeservices:
+    image: ${DOCKER_REGISTRY-}homeservices
+    container_name: knote.homeservice
+    build:
+      context: .
+      dockerfile: Services/HomeServices/Dockerfile
+    ports:
+        - "5000:5000"
+        - "5001:5001"
+    networks:
+        - proxybackend
+
+  userservice:
+    image: ${DOCKER_REGISTRY-}userservice
+    build:
+      context: .
+      dockerfile: Services/UserService/Dockerfile
+    ports:
+        - "5002:5002"
+        - "5003:5003"
+    networks:
+        - proxybackend
+ 
+  service.auth:
+    image: ${DOCKER_REGISTRY-}serviceauth
+    container_name: service.auth
+    build:
+      context: .
+      dockerfile: Services/Service.Auth/Dockerfile
+    ports:
+        - "5014:5014"   
+    networks:
+        - proxybackend
+ 
+  knote.postgres:
+    image: postgres:latest
+    container_name: knote.postgres
+    environment:
+       POSTGRES_USER: knote
+       POSTGRES_PASSWORD: knote@2405
+       POSTGRES_DB: trial.knote
+    ports:
+     - "5432:5432"
+    volumes:
+      - ./.containers/products-db:/var/lib/postgresql/data
+    networks:
+       - proxybackend
+
+  knote.mongodb:
+    image: mongo:latest
+    container_name: knote.mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: knote
+      MONGO_INITDB_ROOT_PASSWORD: knote@2405
+      MONGO_INITDB_DATABASE: trial.knote
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./.containers/mongo-db:/data/db
+    networks:
+       - proxybackend
+ 
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+    networks:
+       - proxybackend
+ 
+  mapservice:
+    depends_on:
+    - knote.mongodb
+    image: ${DOCKER_REGISTRY-}mapservice
+    build:
+      context: .
+      dockerfile: Services/MapService/Dockerfile
+    ports:
+        - "5015:5015"
+    networks:
+       - proxybackend
+
+networks:
+  proxybackend:
+    name: proxybackend
+    driver: bridge
+
+

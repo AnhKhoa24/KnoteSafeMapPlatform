@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Docker Compose": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "serviceActions": {
+        "homeservices": "StartDebugging",
+        "userservice": "StartDebugging",
+        "gateway": "StartDebugging",
+        "service.auth": "StartDebugging",
+        "mapservice": "StartDebugging"
+      }
+    }
+  }
+}

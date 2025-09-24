@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:5172
+
+POST {{baseUrl}}/api/Auth/register
+Content-Type: application/json
+
+{
+   "firstName": "Khoa",
+   "lastName": "Huynh",
+   "email" : "khoa@gmail.com",
+   "userName": "khoa123",
+   "password" : "123",
+   "ipAddress" : "172.168.0.0.1"
+}

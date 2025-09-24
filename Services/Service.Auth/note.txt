@@ -1,0 +1,8 @@
+dotnet run --environment Development
+
+dotnet ef migrations add InitAuthDb 
+
+dotnet ef database update --context AuthDbContext -- --environment Development
+dotnet add package fluentResults
+
+host.docker.internal
