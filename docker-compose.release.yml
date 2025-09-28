@@ -73,7 +73,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: knote@2405
       MONGO_INITDB_DATABASE: trial.knote
     volumes:
-      - mongo-data:/data/db
+      - mongo-data:/var/lib/mongo/data/
     ports:
       - "27017:27017"
     networks:
