@@ -15,3 +15,9 @@ var app = builder.Build();
    app.MapControllers();
    app.Run();
 }
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+    db.Database.Migrate(); // Tạo DB + apply migrations nếu chưa có
+}
