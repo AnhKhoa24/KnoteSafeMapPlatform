@@ -2,7 +2,6 @@
 services:
   knote.postgres:
     image: postgres:15
-    container_name: knote.postgres
     environment:
       POSTGRES_USER: knote
       POSTGRES_PASSWORD: knote@2405
@@ -16,7 +15,6 @@ services:
 
   knote.mongodb:
     image: mongo:7
-    container_name: knote.mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: knote
       MONGO_INITDB_ROOT_PASSWORD: knote@2405
