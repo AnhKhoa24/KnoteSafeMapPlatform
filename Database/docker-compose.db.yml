@@ -1,6 +1,6 @@
 
 services:
-  postgres:
+  knote.postgres:
     image: postgres:15
     container_name: knote.postgres
     environment:
@@ -14,7 +14,7 @@ services:
     networks:
       - proxybackend
 
-  mongodb:
+  knote.mongodb:
     image: mongo:7
     container_name: knote.mongodb
     environment:
