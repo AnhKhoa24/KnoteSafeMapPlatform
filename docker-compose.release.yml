@@ -1,4 +1,3 @@
-
 services:
   gateway:
     build:
@@ -60,7 +59,7 @@ services:
       POSTGRES_PASSWORD: knote@2405
       POSTGRES_DB: trial.knote
     volumes:
-      - ./.containers/products-db:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     networks:
@@ -74,7 +73,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: knote@2405
       MONGO_INITDB_DATABASE: trial.knote
     volumes:
-      - ./.containers/mongo-db:/data/db
+      - mongo-data:/data/db
     ports:
       - "27017:27017"
     networks:
@@ -91,3 +90,7 @@ services:
 networks:
   proxybackend:
     driver: bridge
+
+volumes:
+  postgres-data:
+  mongo-data:
