@@ -1,8 +1,8 @@
 services:
   gateway:
     build:
-      context: ./Gateway/Gateway
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Gateway/Gateway/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=6000
@@ -15,8 +15,8 @@ services:
 
   userservice:
     build:
-      context: ./Services/UserService
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Services/UserService/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5002
@@ -29,8 +29,8 @@ services:
 
   service.auth:
     build:
-      context: ./Services/Service.Auth
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Services/Service.Auth/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5014
@@ -41,8 +41,8 @@ services:
 
   mapservice:
     build:
-      context: ./Services/MapService
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Services/MapService/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5015
