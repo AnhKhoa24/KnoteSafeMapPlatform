@@ -10,6 +10,21 @@ builder.Services
     .AddAuthentication(BearerTokenDefaults.AuthenticationScheme)
     .AddBearerToken();
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    var env = builder.Environment;
+
+    options.ListenAnyIP(6000); 
+
+    if (env.IsDevelopment())
+    {
+        options.ListenAnyIP(6001, listenOptions =>
+        {
+            listenOptions.UseHttps(); 
+        });
+    }
+});
+
 var app = builder.Build();
 
 app.MapGet("login", () =>

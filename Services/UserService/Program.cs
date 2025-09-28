@@ -7,6 +7,21 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    var env = builder.Environment;
+
+    options.ListenAnyIP(5002); // HTTP
+
+    if (env.IsDevelopment())
+    {
+        options.ListenAnyIP(5003, listenOptions =>
+        {
+            listenOptions.UseHttps(); // Chỉ dùng HTTPS khi Development
+        });
+    }
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -5,8 +5,6 @@ VisualStudioVersion = 17.11.35312.102
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{2EC28928-9689-4717-A122-6FCE919B8249}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HomeServices", "Services\HomeServices\HomeServices.csproj", "{2ADAF945-1498-4282-A28E-A6E6DEAC21E2}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserService", "Services\UserService\UserService.csproj", "{4E98F3C3-8D41-44E0-94E5-4C95D1046B30}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gateway", "Gateway", "{224B695A-55BE-4327-A0AC-E4BF7A090454}"
@@ -17,7 +15,7 @@ Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-co
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Service.Auth", "Services\Service.Auth\Service.Auth.csproj", "{1FAC49EA-BF6E-4C60-B2E4-47502F3EBD38}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MapService", "Services\MapService\MapService.csproj", "{9BDBFB5F-FCA5-4F35-A1E7-BF6A9F1D31B6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MapService", "Services\MapService\MapService.csproj", "{9BDBFB5F-FCA5-4F35-A1E7-BF6A9F1D31B6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -25,10 +23,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{2ADAF945-1498-4282-A28E-A6E6DEAC21E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{2ADAF945-1498-4282-A28E-A6E6DEAC21E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{2ADAF945-1498-4282-A28E-A6E6DEAC21E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{2ADAF945-1498-4282-A28E-A6E6DEAC21E2}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4E98F3C3-8D41-44E0-94E5-4C95D1046B30}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4E98F3C3-8D41-44E0-94E5-4C95D1046B30}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4E98F3C3-8D41-44E0-94E5-4C95D1046B30}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -54,7 +48,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{2ADAF945-1498-4282-A28E-A6E6DEAC21E2} = {2EC28928-9689-4717-A122-6FCE919B8249}
 		{4E98F3C3-8D41-44E0-94E5-4C95D1046B30} = {2EC28928-9689-4717-A122-6FCE919B8249}
 		{54E89693-2469-4D58-80BE-A4F44DF08848} = {224B695A-55BE-4327-A0AC-E4BF7A090454}
 		{1FAC49EA-BF6E-4C60-B2E4-47502F3EBD38} = {2EC28928-9689-4717-A122-6FCE919B8249}

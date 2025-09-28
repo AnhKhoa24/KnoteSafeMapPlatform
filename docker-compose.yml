@@ -11,18 +11,6 @@ services:
     networks:
         - proxybackend
 
-  homeservices:
-    image: ${DOCKER_REGISTRY-}homeservices
-    container_name: knote.homeservice
-    build:
-      context: .
-      dockerfile: Services/HomeServices/Dockerfile
-    ports:
-        - "5000:5000"
-        - "5001:5001"
-    networks:
-        - proxybackend
-
   userservice:
     image: ${DOCKER_REGISTRY-}userservice
     build:
@@ -77,7 +65,7 @@ services:
     image: adminer
     restart: always
     ports:
-      - 8083:8083
+      - 8083:8080
     networks:
        - proxybackend
  
