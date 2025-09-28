@@ -1,3 +1,6 @@
+**/.containers/
+**/.containers/*
+**/.containers/**/*
 **/.classpath
 **/.dockerignore
 **/.env
@@ -28,4 +31,3 @@ README.md
 !.git/config
 !.git/packed-refs
 !.git/refs/heads/**
-.containers/
