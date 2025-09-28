@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:5172
 
-GET  {{baseUrl}}/api/Auth
+GET  {{baseUrl}}/Auth
 Content-Type: application/json
 
 {

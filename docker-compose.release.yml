@@ -51,46 +51,7 @@ services:
     networks:
       - proxybackend
 
-  knote.postgres:
-    image: postgres:latest
-    container_name: knote.postgres
-    environment:
-      POSTGRES_USER: knote
-      POSTGRES_PASSWORD: knote@2405
-      POSTGRES_DB: trial.knote
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    networks:
-      - proxybackend
-
-  knote.mongodb:
-    image: mongo:latest
-    container_name: knote.mongodb
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: knote
-      MONGO_INITDB_ROOT_PASSWORD: knote@2405
-      MONGO_INITDB_DATABASE: trial.knote
-    volumes:
-      - mongo-data:/data/db
-    ports:
-      - "27017:27017"
-    networks:
-      - proxybackend
-
-  adminer:
-    image: adminer
-    restart: always
-    ports:
-      - "8083:8080"
-    networks:
-      - proxybackend
-
 networks:
   proxybackend:
     driver: bridge
 
-volumes:
-  postgres-data:
-  mongo-data:
