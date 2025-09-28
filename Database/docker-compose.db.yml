@@ -36,3 +36,4 @@ volumes:
 networks:
   proxybackend:
     driver: bridge
+    external: true
