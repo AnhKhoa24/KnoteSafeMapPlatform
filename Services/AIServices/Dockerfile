@@ -21,7 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt && \
 
 # Copy code và model
 COPY App ./app
-COPY Models ./models
+# COPY Models ./models
 
 EXPOSE 5020
 
