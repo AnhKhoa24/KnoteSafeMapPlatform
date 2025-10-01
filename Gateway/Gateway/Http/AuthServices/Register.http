@@ -1,5 +1,5 @@
-﻿# POST http://localhost:6000/auth-api/Auth/register
-POST http://52.237.80.21:6000/auth-api/Auth/register
+﻿POST http://localhost:3000/auth-api/Auth/register
+# POST http://52.237.80.21:6000/auth-api/Auth/register
 Content-Type: application/json
 
 {

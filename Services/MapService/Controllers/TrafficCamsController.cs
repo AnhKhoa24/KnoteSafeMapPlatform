@@ -5,7 +5,7 @@ using MapService.Models;
 namespace MapService.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class TrafficCamsController : ControllerBase
     {
         private readonly TrafficCamService _trafficCamService;
@@ -15,7 +15,7 @@ namespace MapService.Controllers
             _trafficCamService = trafficCamService;
         }
 
-        [HttpGet]
+        [HttpGet("getall")]
         public async Task<ActionResult<List<TrafficCam>>> GetAll()
         {
             var cams = await _trafficCamService.GetAllAsync();

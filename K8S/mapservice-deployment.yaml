@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mapservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mapservice
+  template:
+    metadata:
+      labels:
+        app: mapservice
+    spec:
+      containers:
+      - name: mapservice
+        image: anhkhoa24/mapservice:latest
+        ports:
+        - containerPort: 5015
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"

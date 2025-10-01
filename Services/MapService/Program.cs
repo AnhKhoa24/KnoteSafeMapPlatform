@@ -5,7 +5,6 @@ using MapService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Bind Mongo settings
 builder.Services.Configure<MongoSettings>(
     builder.Configuration.GetSection("MongoSettings"));
 builder.Services.AddCors(options =>
@@ -17,7 +16,6 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader());
 });
 
-// Register TrafficCam service
 builder.Services.AddSingleton<TrafficCamService>();
 builder.Services.AddHttpClient();
 builder.Services.AddControllers();

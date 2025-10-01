@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aiservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aiservices
+  template:
+    metadata:
+      labels:
+        app: aiservices
+    spec:
+      containers:
+      - name: aiservices
+        image: khoadevsayhehe/aiservices:latest
+        ports:
+        - containerPort: 5020
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aiservices-service
+spec:
+  type: NodePort
+  selector:
+    app: aiservices
+  ports:
+    - protocol: TCP
+      port: 5020
+      targetPort: 5020
+      nodePort: 30022

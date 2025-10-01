@@ -6,8 +6,8 @@ services:
       context: .
       dockerfile: Gateway/Gateway/Dockerfile
     ports:
-        - "6000:6000"
-        - "6001:6001"
+        - "3000:3000"
+        # - "6001:6001"
     networks:
         - proxybackend
 
@@ -33,6 +33,20 @@ services:
     networks:
         - proxybackend
  
+  detection-service:
+    build:
+      context: ./Services/AIServices
+      dockerfile: Dockerfile
+    container_name: detection-service
+    image: detection-service:1.0.0
+    ports:
+      - "5020:5020"
+    volumes:
+      - ./Services/AIServices/Models:/app/models:ro
+    networks:
+      - proxybackend
+    restart: unless-stopped
+
   knote.postgres:
     image: postgres:latest
     container_name: knote.postgres

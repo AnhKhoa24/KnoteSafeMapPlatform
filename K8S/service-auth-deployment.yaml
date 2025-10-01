@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-auth
+  template:
+    metadata:
+      labels:
+        app: service-auth
+    spec:
+      containers:
+      - name: service-auth
+        image: anhkhoa24/service-auth:latest
+        ports:
+        - containerPort: 5014
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"

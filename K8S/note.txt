@@ -1,0 +1,5 @@
+kubectl apply -f postgres-deployment.yaml
+kubectl delete pod <tên-pod-cũ>
+kubectl get pods
+kubectl get svc
+kubectl port-forward svc/postgres-service 5432:5432

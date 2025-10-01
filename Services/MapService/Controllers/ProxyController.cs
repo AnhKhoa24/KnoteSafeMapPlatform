@@ -5,7 +5,7 @@ using System.Net.Http;
 namespace MapService.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class ProxyController : ControllerBase
     {
         private static readonly CookieContainer _cookieContainer = new CookieContainer();
@@ -22,7 +22,6 @@ namespace MapService.Controllers
 
         public ProxyController()
         {
-            // Chỉ init 1 lần để tránh tốn request
             if (_cookieContainer.Count == 0)
             {
                 InitSession().GetAwaiter().GetResult();
@@ -43,12 +42,6 @@ namespace MapService.Controllers
 
             var response = await _client.SendAsync(request);
             response.EnsureSuccessStatusCode();
-
-            //Console.WriteLine("[Proxy] Session initialized.");
-            //foreach (Cookie c in _cookieContainer.GetCookies(new Uri(BaseUrl)))
-            //{
-            //    Console.WriteLine($"{c.Name}={c.Value}");
-            //}
         }
 
         /// <summary>
@@ -72,8 +65,6 @@ namespace MapService.Controllers
 
             if (!camResponse.IsSuccessStatusCode)
             {
-                // Nếu session hết hạn, init lại rồi thử lại
-                //Console.WriteLine($"[Proxy] Camera request failed: {camResponse.StatusCode}, retry init session...");
                 await InitSession();
                 camResponse = await _client.SendAsync(camRequest);
             }
