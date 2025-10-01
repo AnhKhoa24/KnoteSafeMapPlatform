@@ -5,11 +5,18 @@ services:
       dockerfile: Gateway/Gateway/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ASPNETCORE_HTTP_PORTS=6000
-      - ASPNETCORE_HTTPS_PORTS=6001
+      - ASPNETCORE_HTTP_PORTS=3000
     ports:
-      - "6000:6000"
-      - "6001:6001"
+      - "3000:3000"
+    networks:
+      - proxybackend
+
+  aiservice:
+    build:
+      context: ./Services/AIServices
+      dockerfile: Dockerfile
+    ports:
+      - "5020:5020"
     networks:
       - proxybackend
 
@@ -20,10 +27,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5002
-      - ASPNETCORE_HTTPS_PORTS=5003
     ports:
       - "5002:5002"
-      - "5003:5003"
     networks:
       - proxybackend
 

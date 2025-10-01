@@ -4,6 +4,6 @@ GET  {{baseUrl}}/Auth
 Content-Type: application/json
 
 {
-    "email":"anhkhoa@gmail.com",
+    "email":"khoa@gmail.com",
     "password":"123"
 }

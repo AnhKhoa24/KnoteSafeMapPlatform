@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:5172
 
-POST {{baseUrl}}/api/Auth/register
+POST {{baseUrl}}/Auth/register
 Content-Type: application/json
 
 {
