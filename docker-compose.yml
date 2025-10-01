@@ -59,7 +59,7 @@ services:
     volumes:
       - ./.containers/products-db:/var/lib/postgresql/data
     networks:
-       - proxybackend
+       - proxybackend 
 
   knote.mongodb:
     image: mongo:latest
