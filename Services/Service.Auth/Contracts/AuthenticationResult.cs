@@ -7,3 +7,12 @@ public record AuthenticationResult(
    string AccessToken, 
    string RefreshToken
 );
+
+public record AuthenticationGGResult(
+   string UserName,
+   string FirstName,
+   string LastName,
+   string Picture,
+   string AccessToken, 
+   string RefreshToken
+);

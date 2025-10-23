@@ -28,6 +28,20 @@ services:
     networks:
       - proxybackend
 
+  image.server:
+    build:
+      context: ./DataTest
+      dockerfile: Dockerfile
+    ports:
+      - "9080:9080"
+    environment:
+      - Data_SRC=Dataset/2025-10-21_12-37-42
+    volumes:
+      - ./DataTest/Dataset:/app/Dataset
+    networks:
+      - proxybackend
+
+
 volumes:
   postgres-data:
   mongo-data:

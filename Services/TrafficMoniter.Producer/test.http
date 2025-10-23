@@ -1,0 +1,6 @@
+POST http://localhost:8000/send-quans
+Content-Type: application/json
+
+{
+  "access_key": "anhkhoa_2405_producer"
+}

@@ -24,14 +24,56 @@ public class Authentication : IAuthentication
       _config = config;
    }
 
+   public async Task<Result<AuthenticationResult>> Login(LoginRequest request)
+   {
+      var user = await _context.Users
+    .Include(u => u.RefreshTokens)
+    .FirstOrDefaultAsync(f => f.Username == request.Username);
+
+      if (user is null)
+      {
+         return Result.Fail<AuthenticationResult>(new[] { new InvalidUser() });
+      }
+
+      bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
+      if (!isPasswordValid)
+      {
+         return Result.Fail<AuthenticationResult>(new[] { new InvalidUser() });
+      }
+
+      string accessToken = GenerateJwtToken(user);
+      var newRefreshToken = TokenGenerate.GenerateRefreshToken(request.IpAddress);
+      newRefreshToken.UserId = user.Id;
+      newRefreshToken.User = user;
+
+      var oldActiveToken = user.RefreshTokens.FirstOrDefault(t => t.IsActive);
+      if (oldActiveToken != null)
+      {
+         oldActiveToken.Revoked = DateTime.UtcNow;
+         oldActiveToken.RevokedByIp = request.IpAddress;
+      }
+      await _context.RefreshTokens.AddAsync(newRefreshToken);
+      await _context.SaveChangesAsync();
+
+
+      return new AuthenticationResult(
+          user.Username,
+          user.FirstName,
+          user.LastName,
+          accessToken,
+          newRefreshToken.Token
+      );
+   }
+
+
    public async Task<Result<AuthenticationResult>> RefreshToken(string refreshToken)
    {
-      // var validateToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.IsExpired == true);
-      // if (validateToken is null)
-      // {
-      //    return Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
-      // }
-      // Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
+      var validateToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.IsExpired == true);
+      if (validateToken is null)
+      {
+         return Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
+      }
+      Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
 
       throw new NotImplementedException();
    }
@@ -49,7 +91,7 @@ public class Authentication : IAuthentication
          LastName = authenticationRequest.LastName,
          Username = authenticationRequest.Email,
          PasswordHash = BCrypt.Net.BCrypt.HashPassword(authenticationRequest.Password),
-         Roles = Role.User.Roles
+         Roles = Role.User.Roles.ToList()
       };
 
       string accessToken = GenerateJwtToken(user);

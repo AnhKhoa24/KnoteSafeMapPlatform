@@ -1,0 +1,8 @@
+@baseUrl = http://localhost:5172
+
+POST {{baseUrl}}/Auth/add-role
+Content-Type: application/json
+
+{
+   "UserId": "7a6ab3d9-e48d-4eeb-ba77-9c52db47d011"
+}

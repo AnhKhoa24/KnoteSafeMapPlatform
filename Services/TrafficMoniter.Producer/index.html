@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch chạy Kafka</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-5">
+<h3>Cài đặt lịch chạy Kafka</h3>
+<form id="kafka-scheduler-form">
+<div class="form-check mb-3">
+<input class="form-check-input" type="radio" name="mode" value="interval" checked>
+<label class="form-check-label">Tự động mỗi (phút):</label>
+<input type="number" name="interval_minutes" class="form-control mt-1" value="10">
+</div>
+
+
+<div class="form-check">
+<input class="form-check-input" type="radio" name="mode" value="time_ranges">
+<label class="form-check-label">Chạy theo khoảng giờ trong ngày</label>
+<div class="row mt-2">
+<div class="col"><input type="time" name="start_1" class="form-control"></div>
+<div class="col"><input type="time" name="end_1" class="form-control"></div>
+</div>
+<div class="row mt-2">
+<div class="col"><input type="time" name="start_2" class="form-control"></div>
+<div class="col"><input type="time" name="end_2" class="form-control"></div>
+</div>
+</div>
+
+
+<button class="btn btn-primary mt-4" type="submit">Lưu lịch</button>
+</form>
+
+
+<script>
+document.getElementById("kafka-scheduler-form").addEventListener("submit", async (e) => {
+e.preventDefault();
+const form = new FormData(e.target);
+const res = await fetch("/set-schedule", {
+method: "POST",
+body: form
+});
+const json = await res.json();
+alert(json.message || "Đã lưu thành công!");
+});
+</script>
+</body>
+</html>

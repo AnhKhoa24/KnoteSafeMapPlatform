@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package sendquans;
+
+service QuanSender {
+  rpc SendQuans (SendRequest) returns (SendResponse);
+}
+
+message SendRequest {
+  string access_key = 1;
+}
+
+message SendResponse {
+  string message = 1;
+}

@@ -1,9 +1,10 @@
 @baseUrl = http://localhost:5172
 
-GET  {{baseUrl}}/Auth
+POST {{baseUrl}}/Auth/login
 Content-Type: application/json
 
 {
-    "email":"khoa@gmail.com",
-    "password":"123"
+    "Username":"khoas@gmail.com",
+    "Password":"123",
+    "IpAddress":"172.168.1.1"
 }
