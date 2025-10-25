@@ -57,6 +57,7 @@ public class Authentication : IAuthentication
 
 
       return new AuthenticationResult(
+          user.Id.ToString(),
           user.Username,
           user.FirstName,
           user.LastName,
@@ -102,7 +103,8 @@ public class Authentication : IAuthentication
       await _context.SaveChangesAsync();
 
       return new AuthenticationResult
-        (user.Username,
+        (user.Id.ToString(),
+         user.Username,
          user.FirstName,
          user.LastName,
          accessToken,

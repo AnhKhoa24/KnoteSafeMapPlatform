@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-import sendquans_pb2 as sendquans__pb2
+from . import notification_pb2 as notification__pb2
 
 GRPC_GENERATED_VERSION = '1.75.1'
 GRPC_VERSION = grpc.__version__
@@ -18,14 +18,14 @@ except ImportError:
 if _version_not_supported:
     raise RuntimeError(
         f'The grpc package installed is at version {GRPC_VERSION},'
-        + f' but the generated code in sendquans_pb2_grpc.py depends on'
+        + f' but the generated code in notification_pb2_grpc.py depends on'
         + f' grpcio>={GRPC_GENERATED_VERSION}.'
         + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
         + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
     )
 
 
-class QuanSenderStub(object):
+class NotificationGrpcStub(object):
     """Missing associated documentation comment in .proto file."""
 
     def __init__(self, channel):
@@ -34,43 +34,43 @@ class QuanSenderStub(object):
         Args:
             channel: A grpc.Channel.
         """
-        self.SendQuans = channel.unary_unary(
-                '/sendquans.QuanSender/SendQuans',
-                request_serializer=sendquans__pb2.SendRequest.SerializeToString,
-                response_deserializer=sendquans__pb2.SendResponse.FromString,
+        self.SendNotification = channel.unary_unary(
+                '/notification.NotificationGrpc/SendNotification',
+                request_serializer=notification__pb2.NotificationRequest.SerializeToString,
+                response_deserializer=notification__pb2.NotificationResponse.FromString,
                 _registered_method=True)
 
 
-class QuanSenderServicer(object):
+class NotificationGrpcServicer(object):
     """Missing associated documentation comment in .proto file."""
 
-    def SendQuans(self, request, context):
+    def SendNotification(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
 
-def add_QuanSenderServicer_to_server(servicer, server):
+def add_NotificationGrpcServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'SendQuans': grpc.unary_unary_rpc_method_handler(
-                    servicer.SendQuans,
-                    request_deserializer=sendquans__pb2.SendRequest.FromString,
-                    response_serializer=sendquans__pb2.SendResponse.SerializeToString,
+            'SendNotification': grpc.unary_unary_rpc_method_handler(
+                    servicer.SendNotification,
+                    request_deserializer=notification__pb2.NotificationRequest.FromString,
+                    response_serializer=notification__pb2.NotificationResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'sendquans.QuanSender', rpc_method_handlers)
+            'notification.NotificationGrpc', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('sendquans.QuanSender', rpc_method_handlers)
+    server.add_registered_method_handlers('notification.NotificationGrpc', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
-class QuanSender(object):
+class NotificationGrpc(object):
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
-    def SendQuans(request,
+    def SendNotification(request,
             target,
             options=(),
             channel_credentials=None,
@@ -83,9 +83,9 @@ class QuanSender(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/sendquans.QuanSender/SendQuans',
-            sendquans__pb2.SendRequest.SerializeToString,
-            sendquans__pb2.SendResponse.FromString,
+            '/notification.NotificationGrpc/SendNotification',
+            notification__pb2.NotificationRequest.SerializeToString,
+            notification__pb2.NotificationResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -3,6 +3,8 @@ from pymongo import MongoClient
 from dotenv import load_dotenv
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from Utils.callgRPC import send_notification
+
 load_dotenv()
 
 MONGO_URI = os.getenv("MONGO_URI")
@@ -45,6 +47,7 @@ def save_predictions_filter(cam_ids: list, predictions: list, cams: list):
         if not matching_cam:
             continue
         doc = matching_cam.copy()
+        doc.pop("_id", None) 
         doc["prediction"] = "crowded"
         doc["timestamp"] = now.isoformat()  
 
@@ -53,5 +56,19 @@ def save_predictions_filter(cam_ids: list, predictions: list, cams: list):
     if records:
         result = result_collection.insert_many(records)
         print(f"{len(result.inserted_ids)} crowded results saved successfully.")
+
+        maquan = records[0].get("maquan", "unknown")
+        tenquan = records[0].get("tenquan", "khu vực chưa rõ")
+        duong_list = [cam.get("desc", "") for cam in records if cam.get("desc")]
+        duong_str = ", ".join(duong_list)
+
+        title = "Thông báo"
+        content = f"Đã kẹt xe ở {tenquan} tại các đường: {duong_str}"
+
+        send_notification(
+                group_code=maquan,
+                title=title,
+                content=content
+         )
     else:
         print("No crowded results to save.")

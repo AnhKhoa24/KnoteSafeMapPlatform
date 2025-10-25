@@ -1,0 +1,7 @@
+POST http://localhost:3000/noti-hub/api/notification/broadcast
+Content-Type: application/json
+
+{
+  "title": "Xin chào",
+  "content": "Hahahahhaha"
+}

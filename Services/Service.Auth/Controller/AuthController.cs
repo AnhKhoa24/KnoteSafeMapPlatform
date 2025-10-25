@@ -97,11 +97,10 @@ public class AuthController : ControllerBase
           .Include(u => u.RefreshTokens)
           .FirstOrDefaultAsync(x => x.Email == payload.Email);
 
-      RefreshToken refreshToken;
+      var newRefreshToken = TokenGenerate.GenerateRefreshToken(request.IpAddress);
 
       if (user == null)
       {
-         refreshToken = TokenGenerate.GenerateRefreshToken(request.IpAddress);
 
          user = new Models.User
          {
@@ -114,32 +113,36 @@ public class AuthController : ControllerBase
             ProviderId = payload.Subject,
             Picture = payload.Picture,
             Roles = Role.User.Roles.ToList(),
-            RefreshTokens = new List<RefreshToken> { refreshToken }
+            RefreshTokens = new List<RefreshToken> { newRefreshToken }
          };
 
          _context.Users.Add(user);
       }
       else
       {
-         refreshToken = user.RefreshTokens.FirstOrDefault(rt => rt.IsActive)!;
-         if (refreshToken == null)
+         var oldActiveToken = user.RefreshTokens.FirstOrDefault(rt => rt.IsActive);
+         if (oldActiveToken != null)
          {
-            refreshToken = TokenGenerate.GenerateRefreshToken(request.IpAddress);
-            user.RefreshTokens.Add(refreshToken);
-            _context.Users.Update(user);
+            oldActiveToken.Revoked = DateTime.UtcNow;
+            oldActiveToken.RevokedByIp = request.IpAddress;
          }
+
+         newRefreshToken.UserId = user.Id;
+         newRefreshToken.User = user;
+         await _context.RefreshTokens.AddAsync(newRefreshToken);
       }
       var accessToken = TokenGenerate.GenerateJwtToken(user, _config);
 
       await _context.SaveChangesAsync();
 
       return Ok(new AuthenticationGGResult(
+          user.Id.ToString(),
           user.Username,
           user.FirstName,
           user.LastName,
           user.Picture ?? "",
           accessToken,
-          refreshToken.Token
+          newRefreshToken.Token
       ));
    }
 

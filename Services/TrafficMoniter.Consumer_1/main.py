@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from kafka import KafkaConsumer
+from kafka import KafkaConsumer,errors
 from dotenv import load_dotenv
 from Utils.db_utils import get_cams_by_maquan
 from Utils.image_utils import download_image_to_memory
@@ -14,18 +14,41 @@ SERVER_KAFKA = os.getenv("SERVER_KAFKA")
 GROUP_ID = os.getenv("GROUP_ID")
 DOMAIN = os.getenv("DOMAIN")
 
-print(f"[CONNECTION] SERVER_KAFKA: {SERVER_KAFKA}")
-print(f"[CONNECTION] TOPIC: {TOPIC}")
-print(f"[CONNECTION] GROUP_ID: {GROUP_ID}")
+print(f"[CONNECTING] SERVER_KAFKA: {SERVER_KAFKA} ...")
+print(f"[CONNECTING] TOPIC: {TOPIC} ...")
+print(f"[CONNECTING] GROUP_ID: {GROUP_ID} ...")
 
-consumer = KafkaConsumer(
-    bootstrap_servers=[SERVER_KAFKA],
-    group_id=GROUP_ID,
-    value_deserializer=lambda m: json.loads(m.decode("utf-8")),
-    auto_offset_reset='earliest',
-    enable_auto_commit=True,
-)
-consumer.subscribe([TOPIC])
+# ===========================
+# Retry kết nối Kafka
+# ===========================
+MAX_RETRIES = 10
+RETRY_DELAY = 5  
+consumer = None
+for i in range(MAX_RETRIES):
+    try:
+        consumer = KafkaConsumer(
+            bootstrap_servers=[SERVER_KAFKA],
+            group_id=GROUP_ID,
+            value_deserializer=lambda m: json.loads(m.decode("utf-8")),
+            auto_offset_reset='earliest',
+            enable_auto_commit=True,
+        )
+        consumer.subscribe([TOPIC])
+        print("[SUCCESS] Kafka connected.")
+        break
+    except errors.NoBrokersAvailable:
+        print(f"[TRYING] Kafka not available yet. Retry {i+1}/{MAX_RETRIES}...")
+        time.sleep(RETRY_DELAY)
+    except Exception as ex:
+        print(f"[ERROR] Unexpected Kafka connection error: {ex}")
+        time.sleep(RETRY_DELAY)
+
+if not consumer:
+    raise RuntimeError("[ERROR] Failed to connect to Kafka after retries.")
+
+# ===========================
+# Consumer Logic
+# ===========================
 
 time.sleep(2)
 print("Subscribe topic:", consumer.subscription())

@@ -15,8 +15,28 @@ namespace MapService.Services
          _trafficCams = database.GetCollection<TrafficCam>(mongoSettings.Value.TrafficCamCollection);
       }
 
-      public async Task<List<TrafficCam>> GetAllAsync() =>
-          await _trafficCams.Find(_ => true).ToListAsync();
+      public async Task<List<TrafficCamResponse>> GetAllAsync()
+      {
+         var projection = Builders<TrafficCam>.Projection.Expression(cam =>
+             new TrafficCamResponse(
+                 cam.Id!,
+                 cam.Description,
+                 cam.Latitude,
+                 cam.Longitude,
+                 cam.camId,
+                 cam.maquan,
+                 cam.tenquan
+             )
+         );
+
+         var result = await _trafficCams
+             .Find(_ => true)
+             .Project(projection)
+             .ToListAsync();
+
+         return result;
+      }
+
 
       public async Task<TrafficCam> GetByIdAsync(string id) =>
           await _trafficCams.Find(cam => cam.Id == id).FirstOrDefaultAsync();
@@ -28,7 +48,7 @@ namespace MapService.Services
                           cam.Longitude >= minLng && cam.Longitude <= maxLng)
              .ToListAsync();
       }
-    }
+   }
 
    public class MongoSettings
    {

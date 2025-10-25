@@ -16,7 +16,7 @@ namespace MapService.Controllers
       }
 
       [HttpGet("getall")]
-      public async Task<ActionResult<List<TrafficCam>>> GetAll()
+      public async Task<ActionResult> GetAll()
       {
          var cams = await _trafficCamService.GetAllAsync();
          return Ok(cams);

@@ -1,0 +1,41 @@
+﻿using Microsoft.EntityFrameworkCore;
+using NotificationService.Models;
+
+namespace NotificationService.Context
+{
+   public class NotificationContext : DbContext
+   {
+      public NotificationContext(DbContextOptions<NotificationContext> options) : base(options) { }
+
+      public DbSet<NotificationGroup> NotificationGroups { get; set; }
+      public DbSet<UserNotiGroup> UserNotiGroups { get; set; }
+
+      protected override void OnModelCreating(ModelBuilder modelBuilder)
+      {
+         base.OnModelCreating(modelBuilder);
+
+         modelBuilder.Entity<NotificationGroup>(entity =>
+         {
+            entity.ToTable("NotificationGroups"); // Tên bảng 
+            entity.HasKey(e => e.Id);             // Khoá chính
+            entity.Property(e => e.GroupCode).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.GroupName).HasMaxLength(255);
+            entity.Property(e => e.Active).HasDefaultValue(true);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+         });
+
+         modelBuilder.Entity<UserNotiGroup>(entity =>
+         {
+            entity.ToTable("UserNotiGroups");
+
+            entity.HasKey(x => x.Id);
+
+            // FK đến NotificationGroup
+            entity.HasOne(ug => ug.notificationGroup)
+                  .WithMany(g => g.UserNotiGroups)
+                  .HasForeignKey(ug => ug.GroupID)
+                  .OnDelete(DeleteBehavior.Cascade);
+         });
+      }
+   }
+}

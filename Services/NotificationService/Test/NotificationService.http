@@ -1,0 +1,11 @@
+POST http://localhost:5070/api/notification/broadcast
+Content-Type: application/json
+
+{
+  "groupCode":"quan_2",
+  "title": "Xin chào",
+  "content": "Kho nè"
+}
+
+
+

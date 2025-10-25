@@ -1,4 +1,4 @@
-POST http://localhost:8000/send-quans
+POST http://localhost:5090/send-quans
 Content-Type: application/json
 
 {

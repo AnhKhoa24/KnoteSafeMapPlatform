@@ -1,0 +1,8 @@
+POST http://localhost:5090/set-interval
+Content-Type: application/json
+
+{
+  "access_key": "anhkhoa_2405_producer",
+  "enabled": true,
+  "minutes": 1
+}

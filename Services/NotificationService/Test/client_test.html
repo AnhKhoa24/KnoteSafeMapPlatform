@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SignalR Notification Test</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+</head>
+<body>
+  <h2>📡 SignalR Notification Client</h2>
+  <div id="log" style="font-family: monospace; white-space: pre-wrap;"></div>
+
+  <script>
+  // Xin quyền khi mở trang
+  if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+
+  const userId = '0a69ac51-1054-4e26-b747-172b92a1359d';
+  const connection = new signalR.HubConnectionBuilder()
+   //  .withUrl(`http://localhost:5070/hub/notifications?userId=${userId}`) 
+    .withUrl(`http://localhost:3000/noti-hub/hub/notifications?userId=${userId}`) 
+    .withAutomaticReconnect()
+    .build();
+
+  connection.on("ReceiveNotification", (title, content) => {
+    const log = document.getElementById("log");
+    log.innerText += `\n🔔 ${title}: ${content}`;
+
+    // 👉 Hiển thị popup trình duyệt
+    if (Notification.permission === "granted") {
+      new Notification(title, {
+        body: content,
+        icon: "https://cdn-icons-png.flaticon.com/512/1827/1827392.png" // có thể thay icon bạn thích
+      });
+    }
+  });
+
+  connection
+    .start()
+    .then(() => {
+      document.getElementById("log").innerText += "✅ Connected to SignalR!\n";
+    })
+    .catch(err => {
+      console.error(err);
+      document.getElementById("log").innerText += "❌ Connection error\n";
+    });
+</script>
+
+</body>
+</html>

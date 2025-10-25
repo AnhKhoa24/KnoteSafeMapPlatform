@@ -11,19 +11,19 @@ builder.Services
     .AddAuthentication(BearerTokenDefaults.AuthenticationScheme)
     .AddBearerToken();
 
+var port = builder.Configuration.GetValue<int>("Port");
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(3000);
+    options.ListenAnyIP(port);
 });
 
-// ✅ Cho phép Frontend gọi (CORS)
-var frontendUrl = builder.Configuration["FrontendUrl"] ?? "http://localhost:5173";
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins(frontendUrl)
+        policy.WithOrigins(allowedOrigins!)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -32,14 +32,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// ⚙️ 1️⃣ CORS luôn phải đứng TRƯỚC ReverseProxy
 app.UseCors("AllowFrontend");
-
-// ⚙️ 2️⃣ Auth giữ nguyên
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ⚙️ 3️⃣ Login endpoint
+//Login endpoint
 app.MapGet("login", () =>
     Results.SignIn(
         new ClaimsPrincipal(
@@ -48,10 +45,6 @@ app.MapGet("login", () =>
                 BearerTokenDefaults.AuthenticationScheme)),
         authenticationScheme: BearerTokenDefaults.AuthenticationScheme));
 
-// ⚙️ 4️⃣ HTTPS optional
 app.UseHttpsRedirection();
-
-// ⚙️ 5️⃣ Cuối cùng mới là reverse proxy
 app.MapReverseProxy();
-
 app.Run();

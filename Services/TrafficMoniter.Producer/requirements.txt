@@ -1,5 +1,6 @@
 fastapi
 uvicorn
 python-dotenv
-kafka-python
 pymongo
+kafka-python
+apscheduler
