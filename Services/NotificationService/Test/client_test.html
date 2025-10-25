@@ -18,7 +18,7 @@
   const userId = '0a69ac51-1054-4e26-b747-172b92a1359d';
   const connection = new signalR.HubConnectionBuilder()
    //  .withUrl(`http://localhost:5070/hub/notifications?userId=${userId}`) 
-    .withUrl(`http://localhost:3000/noti-hub/hub/notifications?userId=${userId}`) 
+    .withUrl(`http://52.237.80.21:3000/noti-hub/hub/notifications?userId=${userId}`) 
     .withAutomaticReconnect()
     .build();
 
