@@ -23,8 +23,6 @@ _ReSharper*/
 *.pid.lock
 *.tar
 docker-compose.override.yml
-.env
-.env.*
 mongo-data/
 DataBackup/
 .containers/
