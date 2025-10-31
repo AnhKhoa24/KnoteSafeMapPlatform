@@ -8,7 +8,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5172"
+      "applicationUrl": "http://localhost:5014"
     },
     "IIS Express": {
       "commandName": "IISExpress",
@@ -31,10 +31,10 @@
     "WSL": {
       "commandName": "WSL2",
       "launchBrowser": false,
-      "launchUrl": "http://localhost:5172/weatherforecast",
+      "launchUrl": "http://localhost:5014/weatherforecast",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://localhost:5172"
+        "ASPNETCORE_URLS": "http://localhost:5014"
       },
       "distributionName": ""
     }

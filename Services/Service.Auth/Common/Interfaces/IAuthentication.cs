@@ -5,7 +5,7 @@ namespace Service.Auth.Common.Interface;
 
 public interface IAuthentication
 {
-   Task<Result<AuthenticationResult>> Register(RegisterRequest authenticationRequest);
-   Task<Result<AuthenticationResult>> RefreshToken(string refreshToken);
-   Task<Result<AuthenticationResult>> Login(LoginRequest request);
+   Task<Result<AuthenticationResult>> Register(RegisterService authenticationRequest);
+   Task<Result<AuthenticationResult>> Login(LoginService request);
+   Task<Result<RefreshTokenResult>> RefreshToken(RefreshTokenService request);
 }

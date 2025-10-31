@@ -12,6 +12,7 @@ services:
       - ASPNETCORE_HTTP_PORTS=3000
     ports:
       - "3000:3000"
+    restart: always
     networks:
       - proxybackend
 
@@ -29,6 +30,7 @@ services:
       - "5080:5080"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---AI SERVICE-----------------------------------------------
@@ -39,6 +41,18 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5020:5020"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---UTILS SERVICE (PYTHON )----------------------------------
+# ============================================================
+  utils.service:
+    build:
+      context: ./Services/UtilsService
+      dockerfile: Dockerfile
+    ports:
+      - "5082:5082"
     networks:
       - proxybackend
 
@@ -135,6 +149,7 @@ services:
       - "5014:5014"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---MAP DATA PROCESS-----------------------------------------
@@ -193,7 +208,6 @@ services:
         - broker
       ports:
         - "7777:8080"
-      restart: always
       environment:
         - KAFKA_CLUSTERS_0_NAME=broker
         - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=broker:9093
@@ -207,4 +221,3 @@ networks:
   proxybackend:
     driver: bridge
     external: true
-

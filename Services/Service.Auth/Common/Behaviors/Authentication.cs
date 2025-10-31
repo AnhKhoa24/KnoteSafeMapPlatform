@@ -24,11 +24,11 @@ public class Authentication : IAuthentication
       _config = config;
    }
 
-   public async Task<Result<AuthenticationResult>> Login(LoginRequest request)
+   public async Task<Result<AuthenticationResult>> Login(LoginService request)
    {
       var user = await _context.Users
-    .Include(u => u.RefreshTokens)
-    .FirstOrDefaultAsync(f => f.Username == request.Username);
+                  .Include(u => u.RefreshTokens)
+                  .FirstOrDefaultAsync(f => f.Username == request.Username);
 
       if (user is null)
       {
@@ -41,7 +41,7 @@ public class Authentication : IAuthentication
          return Result.Fail<AuthenticationResult>(new[] { new InvalidUser() });
       }
 
-      string accessToken = GenerateJwtToken(user);
+      string accessToken = TokenGenerate.GenerateJwtToken(user, _config);
       var newRefreshToken = TokenGenerate.GenerateRefreshToken(request.IpAddress);
       newRefreshToken.UserId = user.Id;
       newRefreshToken.User = user;
@@ -61,25 +61,38 @@ public class Authentication : IAuthentication
           user.Username,
           user.FirstName,
           user.LastName,
+          user.Picture ?? "No Picture",
           accessToken,
           newRefreshToken.Token
       );
    }
 
 
-   public async Task<Result<AuthenticationResult>> RefreshToken(string refreshToken)
+   public async Task<Result<RefreshTokenResult>> RefreshToken(RefreshTokenService request)
    {
-      var validateToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.IsExpired == true);
-      if (validateToken is null)
+      var isPermissionAccessToken = TokenGenerate.ValidateJwtToken(request.accessToken, _config);
+      if (isPermissionAccessToken)
       {
-         return Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
+         return new RefreshTokenResult(isPermissionAccessToken.ToString(), request.refreshToken, request.accessToken);
       }
-      Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
+      var refreshTokenToken = await _context.RefreshTokens
+                                 .FirstOrDefaultAsync(x =>
+                                    x.Token == request.refreshToken &&
+                                    x.Expires > DateTime.UtcNow &&
+                                    x.Revoked == null
+                                 );
 
-      throw new NotImplementedException();
+      if (refreshTokenToken is null)
+      {
+         return Result.Fail<RefreshTokenResult>(new[] { new InvalidRefreshToken() });
+      }
+      var user = await _context.Users.FindAsync(refreshTokenToken.UserId);
+      if (user is null) return Result.Fail<RefreshTokenResult>(new[] { new InvalidRefreshToken() });
+      var newAccessToken = TokenGenerate.GenerateJwtToken(user, _config);
+      return new RefreshTokenResult(isPermissionAccessToken.ToString(), request.refreshToken, newAccessToken);
    }
 
-   public async Task<Result<AuthenticationResult>> Register(RegisterRequest authenticationRequest)
+   public async Task<Result<AuthenticationResult>> Register(RegisterService authenticationRequest)
    {
       if (await _context.Users.FirstOrDefaultAsync(f => f.Username == authenticationRequest.Email) is not null)
       {
@@ -95,7 +108,7 @@ public class Authentication : IAuthentication
          Roles = Role.User.Roles.ToList()
       };
 
-      string accessToken = GenerateJwtToken(user);
+      string accessToken = TokenGenerate.GenerateJwtToken(user, _config);
       var refreshToken = TokenGenerate.GenerateRefreshToken(authenticationRequest.IpAddress);
 
       user.RefreshTokens.Add(refreshToken);
@@ -107,32 +120,9 @@ public class Authentication : IAuthentication
          user.Username,
          user.FirstName,
          user.LastName,
+         user.Picture ?? "No Picture",
          accessToken,
          refreshToken.Token);
-   }
-
-   private string GenerateJwtToken(User user)
-   {
-      var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JwtSettings:Secret"]!));
-      var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-      var claims = new List<Claim>
-      {
-         new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-         new Claim(JwtRegisteredClaimNames.GivenName, user.FirstName),
-         new Claim(JwtRegisteredClaimNames.FamilyName, user.LastName),
-         new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-      };
-      claims.AddRange(user.Roles.Select(r => new Claim(ClaimTypes.Role, r)));
-
-      var token = new JwtSecurityToken(
-          issuer: _config["JwtSettings:Issuer"],
-          audience: _config["JwtSettings:Audience"],
-          claims: claims,
-          expires: DateTime.Now.AddMinutes(Convert.ToInt32(_config["JwtSettings:ExpiryMinutes"])),
-          signingCredentials: credentials);
-
-      return new JwtSecurityTokenHandler().WriteToken(token);
    }
 
 }

@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5172
+@baseUrl = http://localhost:5014
 
 POST {{baseUrl}}/Auth/register
 Content-Type: application/json

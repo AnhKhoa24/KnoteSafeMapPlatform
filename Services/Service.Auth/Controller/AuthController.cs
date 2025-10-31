@@ -25,11 +25,32 @@ public class AuthController : ControllerBase
       _authentication = authentication;
       _config = config;
    }
+   [HttpPost("refresh-token")]
+   public async Task<IActionResult> RefreshToken(RefreshTokenRequest request)
+   {
+      var refreshTokenReq = new RefreshTokenService(request.accessToken, request.refreshToken, HttpContext.GetClientIp()!);
+      Result<RefreshTokenResult> result = await _authentication.RefreshToken(refreshTokenReq);
+      if (result.IsSuccess)
+      {
+         return Ok(result.Value);
+      }
+      var firstError = result.Errors.FirstOrDefault();
+
+      if (firstError is InvalidRefreshToken)
+      {
+         return Problem(statusCode: StatusCodes.Status409Conflict, detail: firstError.Message);
+      }
+      return Problem();
+   }
 
    [HttpPost("register")]
    public async Task<IActionResult> Register(RegisterRequest registerRequest)
    {
-      Result<AuthenticationResult> result = await _authentication.Register(registerRequest);
+      var model = new RegisterService(
+         registerRequest.FirstName, registerRequest.LastName, registerRequest.Email, registerRequest.Password,
+         HttpContext.GetClientIp()!);
+
+      Result<AuthenticationResult> result = await _authentication.Register(model);
       if (result.IsSuccess)
       {
          return Ok(result.Value);
@@ -61,19 +82,19 @@ public class AuthController : ControllerBase
    [HttpPost("login")]
    public async Task<IActionResult> Login(LoginRequest request)
    {
-      Result<AuthenticationResult> result = await _authentication.Login(request);
+      var model = new LoginService(request.Username, request.Password, HttpContext.GetClientIp()!);
+
+      Result<AuthenticationResult> result = await _authentication.Login(model);
       if (result.IsSuccess)
       {
          return Ok(result.Value);
       }
 
       var firstError = result.Errors.FirstOrDefault();
-
       if (firstError is InvalidUser)
       {
          return Problem(statusCode: StatusCodes.Status409Conflict, detail: firstError.Message);
       }
-
       return Problem();
    }
 
@@ -81,23 +102,24 @@ public class AuthController : ControllerBase
    [HttpPost("google")]
    public async Task<IActionResult> GoogleLogin(GoogleLoginRequest request)
    {
+      var ip = HttpContext.GetClientIp();
       GoogleJsonWebSignature.Payload payload;
       try
       {
-         payload = await GoogleJsonWebSignature.ValidateAsync(request.IdToken, new GoogleJsonWebSignature.ValidationSettings
+         payload = await GoogleJsonWebSignature.ValidateAsync(request.GoogleToken, new GoogleJsonWebSignature.ValidationSettings
          {
             Audience = new[] { _config["Google:ClientId"]! }
          });
       }
       catch
       {
-         return Unauthorized(new { message = "Google token không hợp lệ" });
+         return Unauthorized(new { message = "Invalid Google token." });
       }
       var user = await _context.Users
           .Include(u => u.RefreshTokens)
           .FirstOrDefaultAsync(x => x.Email == payload.Email);
 
-      var newRefreshToken = TokenGenerate.GenerateRefreshToken(request.IpAddress);
+      var newRefreshToken = TokenGenerate.GenerateRefreshToken(ip!);
 
       if (user == null)
       {
@@ -124,7 +146,7 @@ public class AuthController : ControllerBase
          if (oldActiveToken != null)
          {
             oldActiveToken.Revoked = DateTime.UtcNow;
-            oldActiveToken.RevokedByIp = request.IpAddress;
+            oldActiveToken.RevokedByIp = ip;
          }
 
          newRefreshToken.UserId = user.Id;
@@ -135,7 +157,7 @@ public class AuthController : ControllerBase
 
       await _context.SaveChangesAsync();
 
-      return Ok(new AuthenticationGGResult(
+      return Ok(new AuthenticationResult(
           user.Id.ToString(),
           user.Username,
           user.FirstName,

@@ -22,7 +22,7 @@ public static class TokenGenerate
          CreatedByIp = ipAddress
       };
    }
-   
+
    public static string GenerateJwtToken(User user, IConfiguration config)
    {
       var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["JwtSettings:Secret"]!));
@@ -45,5 +45,38 @@ public static class TokenGenerate
           signingCredentials: credentials);
 
       return new JwtSecurityTokenHandler().WriteToken(token);
+   }
+   
+   public static bool ValidateJwtToken(string token, IConfiguration config)
+   {
+      var tokenHandler = new JwtSecurityTokenHandler();
+      var key = Encoding.UTF8.GetBytes(config["JwtSettings:Secret"]!);
+      try
+      {
+         var validationParameters = new TokenValidationParameters
+         {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = config["JwtSettings:Issuer"],
+            ValidAudience = config["JwtSettings:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(key),
+            ClockSkew = TimeSpan.Zero 
+         };
+
+         var principal = tokenHandler.ValidateToken(token, validationParameters, out SecurityToken validatedToken);
+
+         if (validatedToken is not JwtSecurityToken jwtToken ||
+             !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
+         {
+            return false;
+         }
+         return true;
+      }
+      catch
+      {
+         return false;
+      }
    }
 }
