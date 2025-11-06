@@ -1,8 +1,10 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Query
+from fastapi.responses import JSONResponse
 from Services.Weather import get_weather_by_coords
 from Services.GroqLLM import generate_weather_summary
 from fastapi.middleware.cors import CORSMiddleware
 from Models.Location import Location
+from Services.Mongo import *
 
 app = FastAPI()
 app.add_middleware(
@@ -33,6 +35,22 @@ async def weather_summary(location: Location):
         "raw": data
     }
 
-# if __name__ == "__main__":
-#     import uvicorn
-#     uvicorn.run("main:app", host="0.0.0.0", port=8080, reload=True)
+@app.post("/get-district")
+async def get_district(location: Location):
+    point = await create_point(location.lat, location.lon)
+    result = await find_district(point)
+
+    if result:
+        return {
+            **result,
+            "message": "Điểm thuộc quận"
+        }
+
+    return JSONResponse(
+        status_code=404,
+        content={"message": "Điểm không nằm trong ranh giới quận nào"}
+    )
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8080, reload=True)

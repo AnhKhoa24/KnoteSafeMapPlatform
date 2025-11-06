@@ -9,6 +9,7 @@ namespace NotificationService.Context
 
       public DbSet<NotificationGroup> NotificationGroups { get; set; }
       public DbSet<UserNotiGroup> UserNotiGroups { get; set; }
+      public DbSet<UserMessage> UserMessages { get; set; }
 
       protected override void OnModelCreating(ModelBuilder modelBuilder)
       {
@@ -35,6 +36,14 @@ namespace NotificationService.Context
                   .WithMany(g => g.UserNotiGroups)
                   .HasForeignKey(ug => ug.GroupID)
                   .OnDelete(DeleteBehavior.Cascade);
+         });
+
+         modelBuilder.Entity<UserMessage>(entity =>
+         {
+            entity.ToTable("UserMessages");
+            entity.HasKey(x => x.Id);
+            entity.Property(e => e.Seen).HasDefaultValue(true);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
          });
       }
    }

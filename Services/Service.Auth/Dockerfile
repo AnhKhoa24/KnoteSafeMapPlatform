@@ -11,10 +11,10 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Services/Service.Auth/Service.Auth.csproj", "Services/Service.Auth/"]
-RUN dotnet restore "./Services/Service.Auth/Service.Auth.csproj"
+COPY ["Service.Auth.csproj", "./"]
+RUN dotnet restore "Service.Auth.csproj"
 COPY . .
-WORKDIR "/src/Services/Service.Auth"
+WORKDIR "/src"
 RUN dotnet build "./Service.Auth.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage

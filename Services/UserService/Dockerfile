@@ -12,10 +12,10 @@ EXPOSE 5003
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Services/UserService/UserService.csproj", "Services/UserService/"]
-RUN dotnet restore "./Services/UserService/UserService.csproj"
+COPY ["UserService.csproj", "./"]
+RUN dotnet restore "UserService.csproj"
 COPY . .
-WORKDIR "/src/Services/UserService"
+WORKDIR "/src"
 RUN dotnet build "./UserService.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage

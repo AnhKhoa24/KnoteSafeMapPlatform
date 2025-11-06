@@ -11,10 +11,10 @@ EXPOSE 5015
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Services/MapService/MapService.csproj", "Services/MapService/"]
-RUN dotnet restore "./Services/MapService/MapService.csproj"
+COPY ["MapService.csproj", "./"]
+RUN dotnet restore "MapService.csproj"
 COPY . .
-WORKDIR "/src/Services/MapService"
+WORKDIR "/src"
 RUN dotnet build "./MapService.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage

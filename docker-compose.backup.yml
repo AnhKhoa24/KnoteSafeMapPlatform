@@ -1,0 +1,224 @@
+services:
+
+# ============================================================
+# ---API GATEWAY----------------------------------------------
+# ============================================================
+  gateway:
+    build:
+      context: ./Gateway/Gateway
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=3000
+    ports:
+      - "3000:3000"
+    restart: always
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---NOTIFICATION---------------------------------------------
+# ============================================================
+  notification.service:
+    build:
+      context: .
+      dockerfile: Services/NotificationService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    ports:
+      - "5070:5070"
+      - "5080:5080"
+    networks:
+      - proxybackend
+    restart: always
+
+# ============================================================
+# ---AI SERVICE-----------------------------------------------
+# ============================================================
+  aiservice:
+    build:
+      context: ./Services/AIServices
+      dockerfile: Dockerfile
+    ports:
+      - "5020:5020"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---UTILS SERVICE (PYTHON )----------------------------------
+# ============================================================
+  utils.service:
+    build:
+      context: ./Services/UtilsService
+      dockerfile: Dockerfile
+    ports:
+      - "5082:5082"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---TRAFFIC MONITER PRODUCER---------------------------------
+# ============================================================
+  traffic_moniter.producer:
+    build:
+      context: ./Services/TrafficMoniter.Producer
+      dockerfile: Dockerfile
+    ports:
+      - "5090:5090"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---TRAFFIC MONITER CONSUMER (3) ----------------------------
+# ============================================================
+  traffic_moniter.comsumer:
+    build:
+      context: ./Services/TrafficMoniter.Consumer_1
+      dockerfile: Dockerfile
+    networks:
+      - proxybackend
+    depends_on:
+        - broker
+  traffic_moniter.comsumer1:
+    build:
+      context: ./Services/TrafficMoniter.Consumer_1
+      dockerfile: Dockerfile
+    networks:
+      - proxybackend
+    depends_on:
+        - broker
+  traffic_moniter.comsumer2:
+    build:
+      context: ./Services/TrafficMoniter.Consumer_1
+      dockerfile: Dockerfile
+    networks:
+      - proxybackend
+    depends_on:
+        - broker
+
+# ============================================================
+# ---DETECTION------------------------------------------------
+# ============================================================
+  detection-service:
+    build:
+      context: ./Services/TrafficService
+      dockerfile: Dockerfile
+    ports:
+      - "5030:5030"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---DENSITY--------------------------------------------------
+# ============================================================
+  density-service:
+    build:
+      context: ./Services/TrafficDensityService
+      dockerfile: Dockerfile
+    ports:
+     - "5040:5040"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---USER MANAGER---------------------------------------------
+# ============================================================
+  userservice:
+    build:
+      context: .
+      dockerfile: Services/UserService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=5002
+    ports:
+      - "5002:5002"
+    networks:
+      - proxybackend
+    restart: always
+
+# ============================================================
+# ---AUTHENTICATION-------------------------------------------
+# ============================================================
+  service.auth:
+    build:
+      context: .
+      dockerfile: Services/Service.Auth/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=5014
+    ports:
+      - "5014:5014"
+    networks:
+      - proxybackend
+    restart: always
+
+# ============================================================
+# ---MAP DATA PROCESS-----------------------------------------
+# ============================================================
+  mapservice:
+    build:
+      context: .
+      dockerfile: Services/MapService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=5015
+    ports:
+      - "5015:5015"
+    networks:
+      - proxybackend
+
+# ============================================================
+# ---KAFKA MQ (zookeeper| broker| ui)-------------------------
+# ============================================================
+  zookeeper:
+      image: confluentinc/cp-zookeeper:7.0.1
+      container_name: zookeeper
+      networks:
+        - proxybackend
+      environment:
+        ZOOKEEPER_CLIENT_PORT: 2181
+        ZOOKEEPER_TICK_TIME: 2000
+    
+  broker:
+      image: confluentinc/cp-kafka:7.0.1
+      container_name: broker
+      networks:
+        - proxybackend
+      ports:
+        - "9092:9092"
+        - "9093:9093"
+      depends_on:
+        - zookeeper
+      environment:
+        KAFKA_BROKER_ID: 1
+        KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+        KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+        KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+        KAFKA_LISTENERS: PLAINTEXT_INTERNAL://0.0.0.0:29092,PLAINTEXT_C://0.0.0.0:9093,PLAINTEXT_L://0.0.0.0:9092,
+        KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_INTERNAL://broker:29092,PLAINTEXT_L://localhost:9092,PLAINTEXT_C://broker:9093
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT_INTERNAL:PLAINTEXT,PLAINTEXT_L:PLAINTEXT,PLAINTEXT_C:PLAINTEXT
+        KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+
+  kafka-ui:
+      image: provectuslabs/kafka-ui
+      container_name: kafka-ui
+      networks:
+        - proxybackend
+      depends_on: 
+        - broker
+      ports:
+        - "7777:8080"
+      environment:
+        - KAFKA_CLUSTERS_0_NAME=broker
+        - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=broker:9093
+        - KAFKA_CLUSTERS_0_ZOOKEEPER=zookeeper:2181
+
+
+# ============================================================
+# ---NETWORKS CONFIG------------------------------------------
+# ============================================================
+networks:
+  proxybackend:
+    driver: bridge
+    external: true

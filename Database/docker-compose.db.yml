@@ -42,6 +42,7 @@ services:
       - ./DataTest/Dataset:/app/Dataset
     networks:
       - proxybackend
+    restart: always
 
 
 volumes:

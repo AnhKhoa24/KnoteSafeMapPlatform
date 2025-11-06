@@ -6,10 +6,10 @@ EXPOSE 3000
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Gateway/Gateway/Gateway.csproj", "Gateway/Gateway/"]
-RUN dotnet restore "./Gateway/Gateway/Gateway.csproj"
+COPY ["Gateway.csproj", "."]
+RUN dotnet restore "Gateway.csproj"
 COPY . .
-WORKDIR "/src/Gateway/Gateway"
+WORKDIR "/src"
 RUN dotnet build "./Gateway.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish

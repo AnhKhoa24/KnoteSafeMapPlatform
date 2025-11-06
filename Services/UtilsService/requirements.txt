@@ -3,3 +3,6 @@ uvicorn[standard]
 httpx
 groq
 python-dotenv
+shapely 
+pydantic
+motor

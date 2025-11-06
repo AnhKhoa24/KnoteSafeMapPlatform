@@ -5,8 +5,8 @@ services:
 # ============================================================
   gateway:
     build:
-      context: .
-      dockerfile: Gateway/Gateway/Dockerfile
+      context: ./Gateway/Gateway
+      dockerfile: Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=3000
@@ -21,8 +21,8 @@ services:
 # ============================================================
   notification.service:
     build:
-      context: .
-      dockerfile: Services/NotificationService/Dockerfile
+      context: ./Services/NotificationService
+      dockerfile: Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
     ports:
@@ -35,14 +35,14 @@ services:
 # ============================================================
 # ---AI SERVICE-----------------------------------------------
 # ============================================================
-  aiservice:
-    build:
-      context: ./Services/AIServices
-      dockerfile: Dockerfile
-    ports:
-      - "5020:5020"
-    networks:
-      - proxybackend
+  # aiservice:
+  #   build:
+  #     context: ./Services/AIServices
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "5020:5020"
+  #   networks:
+  #     - proxybackend
 
 # ============================================================
 # ---UTILS SERVICE (PYTHON )----------------------------------
@@ -55,6 +55,7 @@ services:
       - "5082:5082"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---TRAFFIC MONITER PRODUCER---------------------------------
@@ -67,6 +68,9 @@ services:
       - "5090:5090"
     networks:
       - proxybackend
+    depends_on:
+        - broker
+    restart: always
 
 # ============================================================
 # ---TRAFFIC MONITER CONSUMER (3) ----------------------------
@@ -79,6 +83,7 @@ services:
       - proxybackend
     depends_on:
         - broker
+    restart: always
   traffic_moniter.comsumer1:
     build:
       context: ./Services/TrafficMoniter.Consumer_1
@@ -87,6 +92,7 @@ services:
       - proxybackend
     depends_on:
         - broker
+    restart: always
   traffic_moniter.comsumer2:
     build:
       context: ./Services/TrafficMoniter.Consumer_1
@@ -95,7 +101,7 @@ services:
       - proxybackend
     depends_on:
         - broker
-
+    restart: always
 # ============================================================
 # ---DETECTION------------------------------------------------
 # ============================================================
@@ -107,6 +113,7 @@ services:
       - "5030:5030"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---DENSITY--------------------------------------------------
@@ -119,14 +126,15 @@ services:
      - "5040:5040"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---USER MANAGER---------------------------------------------
 # ============================================================
   userservice:
     build:
-      context: .
-      dockerfile: Services/UserService/Dockerfile
+      context: ./Services/UserService
+      dockerfile: Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5002
@@ -134,14 +142,15 @@ services:
       - "5002:5002"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---AUTHENTICATION-------------------------------------------
 # ============================================================
   service.auth:
     build:
-      context: .
-      dockerfile: Services/Service.Auth/Dockerfile
+      context: ./Services/Service.Auth
+      dockerfile: Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5014
@@ -156,8 +165,8 @@ services:
 # ============================================================
   mapservice:
     build:
-      context: .
-      dockerfile: Services/MapService/Dockerfile
+      context: ./Services/MapService
+      dockerfile: Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=5015
@@ -165,6 +174,7 @@ services:
       - "5015:5015"
     networks:
       - proxybackend
+    restart: always
 
 # ============================================================
 # ---KAFKA MQ (zookeeper| broker| ui)-------------------------
@@ -177,7 +187,8 @@ services:
       environment:
         ZOOKEEPER_CLIENT_PORT: 2181
         ZOOKEEPER_TICK_TIME: 2000
-    
+      restart: always
+
   broker:
       image: confluentinc/cp-kafka:7.0.1
       container_name: broker
@@ -198,21 +209,7 @@ services:
         KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_INTERNAL://broker:29092,PLAINTEXT_L://localhost:9092,PLAINTEXT_C://broker:9093
         KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT_INTERNAL:PLAINTEXT,PLAINTEXT_L:PLAINTEXT,PLAINTEXT_C:PLAINTEXT
         KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
-
-  kafka-ui:
-      image: provectuslabs/kafka-ui
-      container_name: kafka-ui
-      networks:
-        - proxybackend
-      depends_on: 
-        - broker
-      ports:
-        - "7777:8080"
-      environment:
-        - KAFKA_CLUSTERS_0_NAME=broker
-        - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=broker:9093
-        - KAFKA_CLUSTERS_0_ZOOKEEPER=zookeeper:2181
-
+      restart: always
 
 # ============================================================
 # ---NETWORKS CONFIG------------------------------------------
