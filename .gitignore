@@ -37,3 +37,6 @@ build/
 # IDE configs
 .vscode/
 .idea/
+
+data1
+data2

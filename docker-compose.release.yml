@@ -68,8 +68,6 @@ services:
       - "5090:5090"
     networks:
       - proxybackend
-    depends_on:
-        - broker
     restart: always
 
 # ============================================================

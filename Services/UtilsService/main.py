@@ -5,6 +5,7 @@ from Services.GroqLLM import generate_weather_summary
 from fastapi.middleware.cors import CORSMiddleware
 from Models.Location import Location
 from Services.Mongo import *
+from Services.GoogleEarth import get_best_s2_image
 
 app = FastAPI()
 app.add_middleware(
@@ -50,6 +51,14 @@ async def get_district(location: Location):
         status_code=404,
         content={"message": "Điểm không nằm trong ranh giới quận nào"}
     )
+
+@app.get("/sentinel2")
+def sentinel2_endpoint(lat: float = Query(...), lon: float = Query(...)):
+    try:
+        result = get_best_s2_image(lat, lon)
+        return JSONResponse(content=result)
+    except Exception as e:
+        return JSONResponse(content={"status": "error", "message": str(e)}, status_code=500)
 
 if __name__ == "__main__":
     import uvicorn

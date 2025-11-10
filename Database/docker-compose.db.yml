@@ -44,11 +44,33 @@ services:
       - proxybackend
     restart: always
 
+  kafka:
+    image: confluentinc/cp-kafka:7.8.0 # Or another suitable Kafka image like bitnami/kafka
+    hostname: kafka
+    container_name: kafka
+    ports:
+      - "9092:9092" # External listener
+      - "9093:9093" # Internal listener for inter-broker communication/controller quorum
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_BROKER_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:9093' # For a single node, self-referencing
+      KAFKA_LISTENERS: 'PLAINTEXT://kafka:9093,PLAINTEXT_HOST://0.0.0.0:9092'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:9093,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_LOG_DIRS: '/tmp/kraft-kafka-logs'
+      KAFKA_CLUSTER_ID: '4L6g3nF9T8V7C2B1M5A0' # Generate a unique ID for your cluster
+    volumes:
+      - kafka-data:/tmp/kraft-kafka-logs
+
 
 volumes:
   postgres-data:
   mongo-data:
   redis-data:
+  kafka-data:
 
 networks:
   proxybackend:

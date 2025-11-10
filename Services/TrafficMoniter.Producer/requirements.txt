@@ -1,6 +1,10 @@
 fastapi
-uvicorn
+uvicorn[standard]
 python-dotenv
-pymongo
-kafka-python
+confluent_kafka
+motor
 apscheduler
+pydantic
+python-multipart
+starlette
+pytz
