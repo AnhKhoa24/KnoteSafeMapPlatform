@@ -10,6 +10,7 @@ namespace NotificationService.Context
       public DbSet<NotificationGroup> NotificationGroups { get; set; }
       public DbSet<UserNotiGroup> UserNotiGroups { get; set; }
       public DbSet<UserMessage> UserMessages { get; set; }
+      public DbSet<UserConnection> UserConnections { get; set; }
 
       protected override void OnModelCreating(ModelBuilder modelBuilder)
       {
@@ -44,6 +45,13 @@ namespace NotificationService.Context
             entity.HasKey(x => x.Id);
             entity.Property(e => e.Seen).HasDefaultValue(true);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+         });
+
+
+         modelBuilder.Entity<UserConnection>(entity =>
+         {
+            entity.ToTable("UserConnections");
+            entity.HasKey(x => x.Id);
          });
       }
    }

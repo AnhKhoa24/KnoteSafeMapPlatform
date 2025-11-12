@@ -3,11 +3,11 @@ from typing import List, Optional
 
 
 class FilterItem(BaseModel):
-    maquan: str 
+    user_id: str 
 
 class Properties(BaseModel):
-    receiver: str 
-    filter: List[FilterItem]
+    type: str 
+    receiver: List[FilterItem]
 
 class HandSendRequest(BaseModel):
     access_key: str 

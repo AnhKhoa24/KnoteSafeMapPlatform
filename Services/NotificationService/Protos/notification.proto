@@ -9,7 +9,7 @@ service NotificationGrpc {
 }
 
 message NotificationRequest {
-  string groupCode = 1;
+  repeated string groupCodes = 1;
   string title = 2;
   string content = 3;
 }

@@ -1,6 +1,0 @@
-kafka-python
-pymongo
-python-dotenv
-requests
-grpcio
-grpcio-tools

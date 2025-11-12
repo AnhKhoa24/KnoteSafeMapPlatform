@@ -16,42 +16,50 @@ public class NotificationGrpcService : NotificationGrpc.NotificationGrpcBase
       _context = context;
    }
 
-   public override async Task<NotificationResponse> SendNotification(NotificationRequest request, ServerCallContext context)
+   public override async Task<NotificationResponse> SendNotification(
+    NotificationRequest request, ServerCallContext context)
    {
-      if (string.IsNullOrWhiteSpace(request.GroupCode))
+      if (request.GroupCodes == null || !request.GroupCodes.Any())
       {
          return new NotificationResponse
          {
             Success = false,
-            Message = "GroupCode is required"
+            Message = "GroupCodes is required"
          };
       }
-      await SaveMessgeInDB(request);
 
-      await _hubContext.Clients.Group(request.GroupCode)
-          .SendAsync("ReceiveNotification", request.Title, request.Content);
+      await SaveMessageInDB(request);
 
-      Console.WriteLine($"[gRPC] Gửi tới group {request.GroupCode}");
+      foreach (var group in request.GroupCodes)
+      {
+         await _hubContext.Clients.Group(group)
+             .SendAsync("ReceiveNotification", request.Title, request.Content);
+
+         Console.WriteLine($"[gRPC] Gửi tới group {group}");
+      }
 
       return new NotificationResponse
       {
          Success = true,
-         Message = "Notification sent"
+         Message = "Notification sent to multiple groups"
       };
    }
 
-   private async Task SaveMessgeInDB(NotificationRequest message)
+   private async Task SaveMessageInDB(NotificationRequest request)
    {
-      var users = await _context.UserNotiGroups.Where(s => s.notificationGroup!.GroupCode == message.GroupCode).ToListAsync();
+      var users = await _context.UserNotiGroups
+          .Where(u => request.GroupCodes.Contains(u.notificationGroup!.GroupCode))
+          .ToListAsync();
 
       var userMessages = users.Select(u => new UserMessage
       {
          UserId = u.UserId,
-         Title = message.Title,
-         Content = message.Content
+         Title = request.Title,
+         Content = request.Content
       }).ToList();
 
       _context.UserMessages.AddRange(userMessages);
       await _context.SaveChangesAsync();
    }
+
 }
