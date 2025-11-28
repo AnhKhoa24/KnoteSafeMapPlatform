@@ -11,6 +11,7 @@
          // public string[] Roles { get; set; } = Array.Empty<string>();
          public List<string> Roles { get; set; } = new();
          public string? Email { get; set; }
+         public string? Phone { get; set; }
          public string? Provider { get; set; } 
          public string? ProviderId { get; set; }
          public string? Picture { get; set; }

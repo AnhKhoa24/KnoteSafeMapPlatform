@@ -1,0 +1,20 @@
+@startuml hi
+left to right direction
+
+actor User
+
+rectangle Authentication {
+    User --> (Login)
+
+    (Login) --> (Validate Credentials) : <<include>>
+
+    User --> (Login with Google OAuth2)
+    (Login with Google OAuth2) --> (Redirect to Google Auth) : <<include>>
+    (Redirect to Google Auth) --> (Receive OAuth Callback) : <<include>>
+    (Receive OAuth Callback) --> (Validate OAuth Token) : <<include>>
+
+    User --> (Register Account)
+    User --> (Logout)
+}
+
+@enduml

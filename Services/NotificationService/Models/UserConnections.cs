@@ -8,6 +8,7 @@ public class UserConnection
    public Guid UserId { get; set; }
 
    public string ConnectionId { get; set; } = null!;
+   public string? GroupName {get; set; }
 
    public DateTime ConnectedAt { get; set; } = DateTime.UtcNow;
 

@@ -39,6 +39,7 @@ app.UseCors("AllowDynamicOrigin");
 
 app.MapControllers();
 app.MapHub<NotificationHub>("/hub/notifications");
+app.MapHub<RescueMapHub>("/hub/rescuemap");
 app.MapGrpcService<NotificationGrpcService>();
 
 app.Run();

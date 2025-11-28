@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using MapService.Services;
 using MapService.Models;
+using NetTopologySuite.Geometries;
+using MapService.Utils;
+
 
 namespace MapService.Controllers
 {
@@ -30,17 +33,18 @@ namespace MapService.Controllers
             return NotFound();
          return Ok(cam);
       }
-      [HttpPost("in-bounds")]
-      public async Task<IActionResult> GetInBoundsAsync(GetInBoundsRequest request)
+
+      [HttpPost("cameras")]
+      public async Task<IActionResult> GetCamerasOnRoute(RouteQuery request)
       {
-
-         if (request.minLat > request.maxLat || request.minLng > request.maxLng)
-            return BadRequest("Toạ độ không hợp lệ.");
-
-         var cams = await _trafficCamService.GetInBoundsAsync(request.minLat, request.maxLat, request.minLng, request.maxLng);
-         return Ok(cams);
+         var routePoints = PolylineHelper.Decode(request.polyline);
+         var cams = await _trafficCamService.GetCamerasAlongRouteAsync(routePoints, request.maxDistanceMeters);
+         return Ok(new
+         {
+            total = cams.Count,
+            cameras = cams
+         });
       }
 
-      public record GetInBoundsRequest(double minLat, double maxLat, double minLng, double maxLng);
    }
 }

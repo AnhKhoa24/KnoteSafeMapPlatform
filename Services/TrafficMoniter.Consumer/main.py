@@ -1,31 +1,29 @@
 import asyncio
-from Utils.image_utils import download_image_byId
+from Utils.image_utils import download_image_byId, GetImgURL
 from Utils.kafka_connection import connect_kafka_consumer
 from Utils.db_utils import get_cams_by_maquan, save_predictions
-from Utils.prediction_utils import predict_multiple_images
+from Utils.prediction_utils import predict_mutiple_batch
 from Utils.SendNotification import generate_traffic_message, send_broadcast
+from Utils.log import LogHeaderMSG
 
 async def main():
-    consumer = connect_kafka_consumer()
+    consumer = await connect_kafka_consumer()
     print("🟢 Listening to Kafka...")
+    getPrefixURL = await GetImgURL()
 
     try:
-       for msg in consumer:
+       async for msg in consumer:
          data = msg.value
          id = data.get("id")
          maquan = data.get("maquan")
          receiver = data.get("receiver", [])
+         LogHeaderMSG(id, msg)
 
-         print("\n\n")
-         print("="*80)
-         print(f"A new message with Id: {id} ")
-         print(f"[CONSUMER] Partition={msg.partition}, Offset={msg.offset}, Key={msg.key}")
-   
          cams = await get_cams_by_maquan(maquan)
-
+         
          # Lấy ảnh
          images_filenames = [
-            (await download_image_byId(cam["camId"]), f"{cam['camId']}.jpg")
+            (await download_image_byId(cam["camId"], getPrefixURL), f"{cam['camId']}.jpg")
             for cam in cams
             if cam.get("camId")
          ]
@@ -38,7 +36,7 @@ async def main():
             print(f"Predicting {len(images)} photos...")
 
             # Dự đoán các ảnh và lưu vào MongoDB
-            result = await predict_multiple_images(images, filenames)
+            result = await predict_mutiple_batch(images, filenames)
             print("Prediction result:", result)
             
             if result is not None:
@@ -51,8 +49,11 @@ async def main():
                   await send_broadcast(maquan, receiver, msg_title, msg_content)
                
             
-         consumer.commit()
+         await consumer.commit()
     except Exception as e:
-     print(f"Consumer Errors: {e}")
+        print(f"Consumer Errors: {e}")
+    finally:
+        await consumer.stop()
+        print("Kafka consumer stopped.")
 
 asyncio.run(main())

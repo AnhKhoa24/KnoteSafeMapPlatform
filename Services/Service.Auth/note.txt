@@ -6,3 +6,9 @@ dotnet ef database update --context AuthDbContext -- --environment Development
 dotnet add package fluentResults
 
 host.docker.internal
+
+
+
+//Deloy
+
+dotnet ef database update 20251127060903_InitAuthDb_004 --context AuthDbContext -- --environment Deloy

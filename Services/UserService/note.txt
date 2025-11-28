@@ -6,3 +6,10 @@ dotnet ef database update --context UserContext -- --environment Development
 dotnet add package fluentResults
 
 host.docker.internal
+
+
+
+
+
+////Deloy
+dotnet ef database update 20251127171248_InitUserDB_005 --context UserContext -- --environment Deloy

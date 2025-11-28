@@ -1,4 +1,4 @@
-import aiohttp
+import httpx
 import asyncio
 import os
 from dotenv import load_dotenv
@@ -20,15 +20,15 @@ async def send_broadcast(group: str, members: list[str], title: str, content: st
     headers = {"Content-Type": "application/json"}
 
     try:
-        async with aiohttp.ClientSession() as session:
-            async with session.post(url, json=payload, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                result = await resp.text()
-                print(f"[Status] {resp.status}")
-                print(f"[Response] {result}")
-                return result
-    except aiohttp.ClientError as e:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(url, json=payload, headers=headers)
+            print(f"[Status] {resp.status_code}")
+            print(f"[Response] {resp.text}")
+            return resp.text
+
+    except httpx.RequestError as e:
         print(f"[Error] Network error: {e}")
-    except asyncio.TimeoutError:
+    except httpx.TimeoutException:
         print("[Error] Request timed out")
 
 

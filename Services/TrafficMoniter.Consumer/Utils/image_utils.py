@@ -1,4 +1,4 @@
-import requests
+import httpx
 from Utils.MongoClient import get_collection
 
 async def GetImgURL():
@@ -10,13 +10,13 @@ async def GetImgURL():
     return active_env["value"] if active_env else None
 
 
-async def download_image_byId(imgId: str):
-    url_origin = await GetImgURL()
+async def download_image_byId(imgId: str, url_origin: str):
     url = f"{url_origin}{imgId}"
     try:
-        resp = requests.get(url, timeout=10)
-        resp.raise_for_status()
-        return resp.content
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            return resp.content
     except Exception as e:
         print(f"Lỗi tải ảnh: {url} - {e}")
         return None

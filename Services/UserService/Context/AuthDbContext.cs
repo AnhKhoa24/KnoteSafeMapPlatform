@@ -11,10 +11,42 @@ namespace UserService.Context
       public DbSet<NotificationGroup> NotificationGroups { get; set; }
       public DbSet<UserNotiGroup> UserNotiGroups { get; set; }
       public DbSet<UserMessage> UserMessages { get; set; }
+      public DbSet<RecueUserOnMap> RecueUserOnMaps { get; set; }
+
+      public DbSet<User> Users { get; set; }
+      public DbSet<RefreshToken> RefreshTokens { get; set; }
+      public DbSet<Rescue> Rescues { get; set; }
 
       protected override void OnModelCreating(ModelBuilder modelBuilder)
       {
          base.OnModelCreating(modelBuilder);
+
+         modelBuilder.Entity<Rescue>(entity =>
+         {
+            entity.ToTable("Rescues");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Status)
+                  .HasConversion<string>()  
+                  .HasMaxLength(50);
+
+            entity.Property(r => r.CreatedAt)
+                  .HasDefaultValueSql("NOW()");
+
+            entity.Property(r => r.UpdatedAt)
+                  .IsRequired(false);
+
+            entity.Property(r => r.Route).HasColumnType("text");
+         });
+
+         modelBuilder.Entity<User>()
+             .Property(u => u.Roles)
+             .HasColumnType("text[]");
+
+         modelBuilder.Entity<User>()
+             .HasMany(u => u.RefreshTokens)
+             .WithOne(r => r.User)
+             .HasForeignKey(r => r.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
 
          modelBuilder.Entity<UserLocation>(entity =>
          {
@@ -64,6 +96,13 @@ namespace UserService.Context
             entity.ToTable("UserMessages");
             entity.HasKey(x => x.Id);
             entity.Property(e => e.Seen).HasDefaultValue(true);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+         });
+
+         modelBuilder.Entity<RecueUserOnMap>(entity =>
+         {
+            entity.ToTable("RecueUserOnMaps");
+            entity.HasKey(x => x.Id);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
          });
       }

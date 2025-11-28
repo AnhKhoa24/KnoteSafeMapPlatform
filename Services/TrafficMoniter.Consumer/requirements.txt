@@ -1,17 +1,4 @@
-# Env & system
 python-dotenv
-
-# Async & HTTP clients
-aiohttp
 httpx
-requests
-
-# MongoDB (async)
 motor
-
-# Kafka
-kafka-python
-
-# gRPC
-grpcio
-grpcio-tools
+aiokafka

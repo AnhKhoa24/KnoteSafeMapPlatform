@@ -1,3 +1,5 @@
+
+   ///version: 1.0.2
 namespace UserService.Models;
 
 public class UserLocation

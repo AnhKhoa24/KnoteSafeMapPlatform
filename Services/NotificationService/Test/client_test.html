@@ -17,22 +17,12 @@
 
   const userId = '0a69ac51-1054-4e26-b747-172b92a1359d';
   const connection = new signalR.HubConnectionBuilder()
-   //  .withUrl(`http://localhost:5070/hub/notifications?userId=${userId}`) 
-    .withUrl(`http://52.237.80.21:3000/noti-hub/hub/notifications?userId=${userId}`) 
+    .withUrl(`http://localhost:5070/hub/rescuemap?userId=${userId}`) 
     .withAutomaticReconnect()
     .build();
 
-  connection.on("ReceiveNotification", (title, content) => {
-    const log = document.getElementById("log");
-    log.innerText += `\n🔔 ${title}: ${content}`;
-
-    // 👉 Hiển thị popup trình duyệt
-    if (Notification.permission === "granted") {
-      new Notification(title, {
-        body: content,
-        icon: "https://cdn-icons-png.flaticon.com/512/1827/1827392.png" // có thể thay icon bạn thích
-      });
-    }
+  connection.on("UpSertMarker", (message) => {
+   console.log(message)
   });
 
   connection

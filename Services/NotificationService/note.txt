@@ -6,3 +6,8 @@ dotnet ef database update --context NotificationContext -- --environment Develop
 dotnet add package fluentResults
 
 host.docker.internal
+
+
+
+//Deloy
+dotnet ef database update 20251126023155_InitNotification_007 --context NotificationContext -- --environment Deloy

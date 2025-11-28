@@ -1,0 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using Rescuemap.consumer.Models;
+
+namespace Rescuemap.consumer.Context;
+
+public class RescueContext : DbContext
+{
+   public RescueContext(DbContextOptions<RescueContext> options) : base(options) { }
+   public DbSet<RecueUserOnMap> RecueUserOnMaps {get; set;}
+}

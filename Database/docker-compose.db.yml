@@ -1,8 +1,8 @@
-
+name: Database
 services:
   knote.postgres:
     image: postgres:15
-    container_name: knote.postgres
+    container_name: DB.Postgres
     environment:
       POSTGRES_USER: knote
       POSTGRES_PASSWORD: knote@2405
@@ -17,7 +17,7 @@ services:
 
   knote.mongodb:
     image: mongo:7
-    container_name: knote.mongodb
+    container_name: DB.MongoDB
     environment:
       MONGO_INITDB_ROOT_USERNAME: knote
       MONGO_INITDB_ROOT_PASSWORD: knote@2405
@@ -31,6 +31,7 @@ services:
       - proxybackend
 
   image.server:
+    container_name: SV.Image
     build:
       context: ./DataTest
       dockerfile: Dockerfile

@@ -11,7 +11,6 @@ namespace UserService.Migrations
       /// <inheritdoc />
       protected override void Up(MigrationBuilder migrationBuilder)
       {
-         // ✅ Create NotificationGroups if not exists
          migrationBuilder.Sql(@"
     DO $$
     BEGIN

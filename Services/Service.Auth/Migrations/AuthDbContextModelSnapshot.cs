@@ -83,6 +83,9 @@ namespace Service.Auth.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Phone")
+                        .HasColumnType("text");
+
                     b.Property<string>("Picture")
                         .HasColumnType("text");
 
