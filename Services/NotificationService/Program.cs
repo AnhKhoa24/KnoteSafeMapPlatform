@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using NotificationService.Context;
 using NotificationService.Hubs;
+using NotificationService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,12 +25,10 @@ builder.WebHost.ConfigureKestrel(options =>
     options.ListenAnyIP(5080, o => o.Protocols = HttpProtocols.Http2);
 });
 
-
+builder.Services.AddScoped<RescueMapHubService>();
 builder.Services.AddSignalR();
 builder.Services.AddNotiDbContext(builder.Configuration);
-
 builder.Services.AddGrpc();
-
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 

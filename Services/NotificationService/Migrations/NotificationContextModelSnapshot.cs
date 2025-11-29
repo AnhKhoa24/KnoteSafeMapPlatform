@@ -55,6 +55,46 @@ namespace NotificationService.Migrations
                     b.ToTable("NotificationGroups", (string)null);
                 });
 
+            modelBuilder.Entity("NotificationService.Models.RecueUserOnMap", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConnectionId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime?>("OfflineAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("OnlineAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TypeUser")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RecueUserOnMaps", (string)null);
+                });
+
             modelBuilder.Entity("NotificationService.Models.UserConnection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -74,14 +114,17 @@ namespace NotificationService.Migrations
                     b.Property<DateTime?>("DisconnectedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("GroupName")
-                        .HasColumnType("text");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Type")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<long?>("duration")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 

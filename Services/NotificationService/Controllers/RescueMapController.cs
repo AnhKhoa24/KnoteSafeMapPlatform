@@ -28,7 +28,7 @@ public class RescueMapController : ControllerBase
    {
       string groupName = "rescuemap";
       var userId = message.UserId.ToGuid();
-      var userConnection = await _context.UserConnections.FirstOrDefaultAsync(s => s.UserId == userId && s.GroupName == groupName && s.IsActive == true);
+      var userConnection = await _context.UserConnections.FirstOrDefaultAsync(s => s.UserId == userId && s.Type == groupName && s.IsActive == true);
       if (userConnection is not null)
       {
          await _hubContext.Clients
@@ -43,6 +43,23 @@ public class RescueMapController : ControllerBase
       }
 
       return Ok(message);
+   }
+   [HttpPost("sendMessage")]
+   public async Task<IActionResult> SendMessage(SendMessage req)
+   {
+      var guids = req.userIds
+         .Select(id => id.ToGuid())
+         .ToList();
+
+      var connectionIds = await _context.UserConnections
+         .Where(s => guids.Contains(s.UserId) && s.Type == req.typeConnection)
+         .Select(c => c.ConnectionId)
+         .ToListAsync();
+      await _hubContext.Clients
+         .Clients(connectionIds)
+         .SendAsync(req.eventName, req.message);
+
+      return Ok(req);
    }
 }
 

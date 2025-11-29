@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using UserService.Contracts;
 using UserService.Models;
 using UserService.Services;
+using Microsoft.Extensions.Options;
 
 namespace UserService.Controllers;
 
@@ -12,15 +13,22 @@ namespace UserService.Controllers;
 public class UserOnMapController : ControllerBase
 {
    private readonly IKafkaProducerService _kafka;
-   public UserOnMapController(IKafkaProducerService kafka)
+   private readonly KafkaSettings _settings;
+   public UserOnMapController(IKafkaProducerService kafka, IOptions<KafkaSettings> options)
    {
       _kafka = kafka;
+      _settings = options.Value;
    }
    [HttpPost("update")]
    public async Task<IActionResult> UpdateUserOnMap(UpdateUserOnMap req)
    {
-      await _kafka.ProduceAsync(req);
+      await _kafka.ProduceAsync(req, _settings.Topic.RescueMap);
       return Ok(req);
    }
-   
+   [HttpPost("addRescue")]
+   public async Task<IActionResult> AddRescue(RescueRequest req)
+   {
+      await _kafka.ProduceAsync(req, _settings.Topic.AddRescue);
+      return Ok(req);
+   }
 }

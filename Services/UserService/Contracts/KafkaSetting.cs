@@ -1,6 +1,11 @@
 namespace UserService.Contracts;
 public class KafkaSettings
 {
-    public string BootstrapServers { get; set; } = "";
-    public string Topic { get; set; } = "";
+    public string BootstrapServers { get; set; } = null!;
+    public KafkaTopics Topic { get; set; } = null!;
+}
+public class KafkaTopics
+{
+    public string RescueMap { get; set; } = null!;
+    public string AddRescue { get; set; } = null!;
 }

@@ -15,13 +15,13 @@
     Notification.requestPermission();
   }
 
-  const userId = '0a69ac51-1054-4e26-b747-172b92a1359d';
+  const userId = 'a395b36e-1ce1-42df-90e2-ec81179930de';
   const connection = new signalR.HubConnectionBuilder()
     .withUrl(`http://localhost:5070/hub/rescuemap?userId=${userId}`) 
     .withAutomaticReconnect()
     .build();
 
-  connection.on("UpSertMarker", (message) => {
+  connection.on("AddRescue", (message) => {
    console.log(message)
   });
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using NotificationService.Context;
+using NotificationService.Contracts;
 using NotificationService.Models;
 
 namespace NotificationService.Hubs;
@@ -25,7 +26,7 @@ public class NotificationHub : Hub
             .Select(ug => ug.notificationGroup!.GroupCode)
             .ToListAsync();
 
-         await AddUserConnection(userId, db);
+         await AddUserConnection(userId, Context.ConnectionId, db);
 
          foreach (var group in groups)
          {
@@ -36,14 +37,29 @@ public class NotificationHub : Hub
       await base.OnConnectedAsync();
    }
 
-   private async Task AddUserConnection(Guid userId, NotificationContext db)
+   private async Task AddUserConnection(Guid userId, string ConnectionId, NotificationContext db)
    {
-      var newUserConnection = new UserConnection
+      var userConnection = await db.UserConnections.FirstOrDefaultAsync(
+         s => s.UserId == userId 
+         && s.Type == NotificationSettings.GroupName
+         && s.CreatedAt.Date == DateTime.UtcNow.Date);
+
+      if (userConnection is not null)
       {
-         UserId = userId,
-         ConnectionId = Context.ConnectionId,
-      };
-      await db.UserConnections.AddAsync(newUserConnection);
+         userConnection.ConnectedAt = DateTime.UtcNow;
+         userConnection.ConnectionId = ConnectionId;
+         userConnection.IsActive = true;
+      }
+      else
+      {
+         var newUserConnection = new UserConnection
+         {
+            UserId = userId,
+            ConnectionId = ConnectionId,
+            Type = NotificationSettings.GroupName
+         };
+         await db.UserConnections.AddAsync(newUserConnection);
+      }
       await db.SaveChangesAsync();
    }
 
@@ -54,14 +70,17 @@ public class NotificationHub : Hub
       using var scope = httpContext!.RequestServices.CreateScope();
       var db = scope.ServiceProvider.GetRequiredService<NotificationContext>();
 
-      var connection = await db.UserConnections.FirstOrDefaultAsync(u => u.ConnectionId == Context.ConnectionId);
+      var connection = await db.UserConnections.FirstOrDefaultAsync(
+         u => u.ConnectionId == Context.ConnectionId);
+
       if (connection != null)
       {
+         var durationCount = DateTime.UtcNow - connection.ConnectedAt;
+         connection.duration = (connection.duration ?? 0) + (long)durationCount.TotalMilliseconds;
          connection.IsActive = false;
          connection.DisconnectedAt = DateTime.UtcNow;
          await db.SaveChangesAsync();
       }
-
       await base.OnDisconnectedAsync(exception);
    }
 }

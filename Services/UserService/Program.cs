@@ -15,11 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
    builder.Services.AddHttpClient();
    builder.Services.AddScoped<GeoService>();
 
-   builder.Services.Configure<KafkaSettings>(options =>
-   {
-      options.BootstrapServers = builder.Configuration["Kafka:BootstrapServers"]!;
-      options.Topic = builder.Configuration["Kafka:Topic"]!;
-   });
+   builder.Services.Configure<KafkaSettings>(builder.Configuration.GetSection("Kafka"));
 
    builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
 }

@@ -10,4 +10,4 @@ host.docker.internal
 
 
 //Deloy
-dotnet ef database update 20251126023155_InitNotification_007 --context NotificationContext -- --environment Deloy
+dotnet ef database update 20251128115636_InitNotification_009 --context NotificationContext -- --environment Deloy

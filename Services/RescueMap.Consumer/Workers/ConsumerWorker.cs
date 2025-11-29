@@ -33,20 +33,38 @@ public class ConsumerWorker : BackgroundService
       };
 
       using var consumer = new ConsumerBuilder<Ignore, string>(config).Build();
-      consumer.Subscribe(_kafka.Topic);
+      consumer.Subscribe(new[]
+      {
+         _kafka.Topic.RescueMap,
+         _kafka.Topic.AddRescue
+      });
 
-      _logger.LogInformation("Kafka Consumer started on topic {topic}", _kafka.Topic);
+      _logger.LogInformation("\n[Starting] Kafka Consumer started on topics: {topics}",
+         $"{_kafka.Topic.RescueMap}, {_kafka.Topic.AddRescue}\n");
+
 
       while (!stoppingToken.IsCancellationRequested)
       {
          try
          {
             var cr = consumer.Consume(stoppingToken);
-            var dto = JsonSerializer.Deserialize<UpdateUserOnMap>(cr.Message.Value);
+            var topic = cr.Topic;
 
-            using var scope = _scopeFactory.CreateScope();
-            var service = scope.ServiceProvider.GetRequiredService<KafkaConsumerService>();
-            await service.HandleMessageAsync(dto!);
+            using (var scope = _scopeFactory.CreateScope())
+            {
+               var handler = scope.ServiceProvider.GetRequiredService<KafkaConsumerService>();
+               if (topic == _kafka.Topic.RescueMap)
+               {
+                  var userOnMap = JsonSerializer.Deserialize<UpdateUserOnMap>(cr.Message.Value);
+                  await handler.HandleMessageAsync(userOnMap);
+               }
+               else if (topic == _kafka.Topic.AddRescue)
+               {
+                  var rescueReq = JsonSerializer.Deserialize<RescueRequest>(cr.Message.Value);
+                  await handler.AddRescue(rescueReq);
+               }
+            }
+
             consumer.Commit(cr);
          }
          catch (ConsumeException ex)

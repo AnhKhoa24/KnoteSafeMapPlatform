@@ -11,11 +11,19 @@ namespace NotificationService.Context
       public DbSet<UserNotiGroup> UserNotiGroups { get; set; }
       public DbSet<UserMessage> UserMessages { get; set; }
       public DbSet<UserConnection> UserConnections { get; set; }
+      public DbSet<RecueUserOnMap> RecueUserOnMaps { get; set; }
 
       protected override void OnModelCreating(ModelBuilder modelBuilder)
       {
          base.OnModelCreating(modelBuilder);
 
+         modelBuilder.Entity<RecueUserOnMap>(entity =>
+         {
+            entity.ToTable("RecueUserOnMaps");
+            entity.HasKey(x => x.Id);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("NOW()");
+         });
+         
          modelBuilder.Entity<NotificationGroup>(entity =>
          {
             entity.ToTable("NotificationGroups"); // Tên bảng 

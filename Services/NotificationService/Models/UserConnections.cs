@@ -8,7 +8,8 @@ public class UserConnection
    public Guid UserId { get; set; }
 
    public string ConnectionId { get; set; } = null!;
-   public string? GroupName {get; set; }
+   public string? Type { get; set; }
+   public long? duration { get; set; }
 
    public DateTime ConnectedAt { get; set; } = DateTime.UtcNow;
 
@@ -16,5 +17,5 @@ public class UserConnection
 
    public bool IsActive { get; set; } = true;
 
-   public DateTime CreatedAt { get; set;} = DateTime.UtcNow;
+   public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

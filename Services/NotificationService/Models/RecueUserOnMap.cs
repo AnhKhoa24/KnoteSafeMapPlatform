@@ -1,0 +1,16 @@
+
+   ///version: 1.0.2
+namespace NotificationService.Models;
+public class RecueUserOnMap
+{
+   public Guid Id { get; set; } = Guid.NewGuid();
+   public Guid UserId { get; set; }
+   public double Latitude { get; set; }
+   public double Longitude { get; set; }
+   public bool IsOnline { get; set; }
+   public string? TypeUser { get; set; }
+   public string? ConnectionId {get; set;}
+   public DateTime? OnlineAt { get; set; }
+   public DateTime? OfflineAt { get; set; }
+   public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

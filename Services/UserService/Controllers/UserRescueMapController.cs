@@ -3,7 +3,7 @@ using UserService.Context;
 using Microsoft.EntityFrameworkCore;
 using UserService.Contracts;
 using UserService.Models;
-using UserService.Services;
+using UserService.Utils;
 
 namespace UserService.Controllers;
 
@@ -12,11 +12,9 @@ namespace UserService.Controllers;
 public class UserRescueMapController : ControllerBase
 {
    private readonly UserContext _context;
-   private readonly IKafkaProducerService _kafka;
-   public UserRescueMapController(UserContext context, IKafkaProducerService kafka)
+   public UserRescueMapController(UserContext context)
    {
       _context = context;
-      _kafka = kafka;
    }
    [HttpGet]
    public async Task<IActionResult> GetUserOnMap(Guid userId)
@@ -27,7 +25,7 @@ public class UserRescueMapController : ControllerBase
    [HttpPost]
    public async Task<IActionResult> JoinNewUserOnMap(JoinNewUserOnMap req)
    {
-      Guid.TryParseExact(req.userId, "D", out Guid userId);
+      var userId = req.userId.ToGuid();
       var userOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(f => f.UserId == userId);
       if (userOnMap is not null)
       {
@@ -35,7 +33,6 @@ public class UserRescueMapController : ControllerBase
          userOnMap.Latitude = req.latitude;
          userOnMap.Longitude = req.longitude;
          userOnMap.OnlineAt = DateTime.UtcNow;
-         userOnMap.ConnectionId = req.connectionId;
          await _context.SaveChangesAsync();
          return Ok(userOnMap);
       }
@@ -48,8 +45,7 @@ public class UserRescueMapController : ControllerBase
             Longitude = req.longitude,
             TypeUser = req.typeUser,
             OnlineAt = DateTime.UtcNow,
-            IsOnline = true,
-            ConnectionId = req.connectionId
+            IsOnline = true
          };
          await _context.RecueUserOnMaps.AddAsync(newUserOnMap);
          await _context.SaveChangesAsync();
@@ -73,13 +69,4 @@ public class UserRescueMapController : ControllerBase
          return Problem(detail: "Không tìm thấy dữ liệu", statusCode: StatusCodes.Status404NotFound);
       }
    }
-   // [HttpPost("test")]
-   // public async Task<IActionResult> SendMessage()
-   // {
-   //    var data = new UpdateStatus(Guid.NewGuid().ToString(), "need_help");
-
-   //    await _kafka.ProduceAsync(data);
-
-   //    return Ok("Sent!");
-   // }
 }
