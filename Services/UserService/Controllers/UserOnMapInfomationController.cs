@@ -33,7 +33,8 @@ public class UserOnMapInfomationController : ControllerBase
           .OrderByDescending(s => s.CreatedAt)
           .FirstOrDefaultAsync();
           
-      var (value, unit) = Distance.Distance2Point(rescueUserOnMapTarget!.Latitude, rescueUserOnMapTarget.Longitude, rescueUserOnMapFrom!.Latitude, rescueUserOnMapTarget.Longitude);
+      var (value, unit) = Distance.Distance2Point(rescueUserOnMapTarget!.Latitude, rescueUserOnMapTarget.Longitude
+      , rescueUserOnMapFrom!.Latitude, rescueUserOnMapFrom.Longitude);
       return Ok(new
       {
          userTargetId,

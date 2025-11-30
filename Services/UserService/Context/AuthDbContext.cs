@@ -17,16 +17,26 @@ namespace UserService.Context
       public DbSet<RefreshToken> RefreshTokens { get; set; }
       public DbSet<Rescue> Rescues { get; set; }
 
+      public DbSet<InboxMessage> InboxMessages { get; set; }
+
       protected override void OnModelCreating(ModelBuilder modelBuilder)
       {
          base.OnModelCreating(modelBuilder);
+
+         modelBuilder.Entity<InboxMessage>(entity =>
+         {
+            entity.ToTable("InboxMessages");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.CreatedAt)
+                  .HasDefaultValueSql("NOW()");
+         });
 
          modelBuilder.Entity<Rescue>(entity =>
          {
             entity.ToTable("Rescues");
             entity.HasKey(r => r.Id);
             entity.Property(r => r.Status)
-                  .HasConversion<string>()  
+                  .HasConversion<string>()
                   .HasMaxLength(50);
 
             entity.Property(r => r.CreatedAt)

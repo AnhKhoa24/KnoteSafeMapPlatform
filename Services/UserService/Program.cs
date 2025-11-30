@@ -18,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
    builder.Services.Configure<KafkaSettings>(builder.Configuration.GetSection("Kafka"));
 
    builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
+   builder.Services.AddScoped<IRescueRepository, RescueRepository>();
 }
 
 var app = builder.Build();
