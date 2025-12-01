@@ -1,8 +1,7 @@
 namespace UserService.Controllers;
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using UserService.Context;
+using UserService.Models;
 using UserService.Services;
 
 [ApiController]
@@ -23,9 +22,9 @@ public class IndividualListController : ControllerBase
 
       return type switch
       {
-         "all" => Ok(await _service.GetAll(userId)),
-         "rescue" => Ok(await _service.GetRescue(userId)),
-         "victim" => Ok(await _service.GetVictim(userId)),
+         RescueTypeSettings.All => Ok(await _service.GetAll(userId)),
+         RescueTypeSettings.Rescuer => Ok(await _service.GetRescue(userId)),
+         RescueTypeSettings.Victim => Ok(await _service.GetVictim(userId)),
          _ => Problem("Invalid type")
       };
    }
