@@ -22,6 +22,8 @@ public class Rescue
    public double? DistanceValue {get; set; }
    public string? DistanceUnit {get; set; }
    public string? Route {get; set;}
+   public bool? Confirm {get; set;}
+   public DateTime? ConfirmAt {get; set;}
 }
 
 public class RescueStatus

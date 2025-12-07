@@ -172,6 +172,12 @@ namespace UserService.Migrations
                     b.Property<string>("CancelReason")
                         .HasColumnType("text");
 
+                    b.Property<bool?>("Confirm")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ConfirmAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")

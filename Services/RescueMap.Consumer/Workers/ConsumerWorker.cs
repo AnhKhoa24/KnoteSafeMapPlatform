@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 using Rescuemap.consumer.Models;
@@ -33,14 +32,11 @@ public class ConsumerWorker : BackgroundService
       };
 
       using var consumer = new ConsumerBuilder<Ignore, string>(config).Build();
-      consumer.Subscribe(new[]
-      {
-         _kafka.Topic.RescueMap,
-         _kafka.Topic.AddRescue
-      });
+      var topics = typeof(KafkaTopics).GetProperties()
+                        .Select(p => (string)p.GetValue(_kafka.Topic)!).ToArray();
 
-      _logger.LogInformation("\n[Starting] Kafka Consumer started on topics: {topics}",
-         $"{_kafka.Topic.RescueMap}, {_kafka.Topic.AddRescue}\n");
+      consumer.Subscribe(topics);
+      _logger.LogInformation("[Starting] Kafka Consumer started on topics: {Topics}", string.Join(", ", topics));
 
 
       while (!stoppingToken.IsCancellationRequested)
@@ -53,16 +49,16 @@ public class ConsumerWorker : BackgroundService
             using (var scope = _scopeFactory.CreateScope())
             {
                var handler = scope.ServiceProvider.GetRequiredService<KafkaConsumerService>();
-               if (topic == _kafka.Topic.RescueMap)
+               
+               await (topic switch
                {
-                  var userOnMap = JsonSerializer.Deserialize<UpdateUserOnMap>(cr.Message.Value);
-                  await handler.HandleMessageAsync(userOnMap);
-               }
-               else if (topic == _kafka.Topic.AddRescue)
-               {
-                  var rescueReq = JsonSerializer.Deserialize<RescueRequest>(cr.Message.Value);
-                  await handler.AddRescue(rescueReq);
-               }
+                  var t when t == _kafka.Topic.UpdateRescue => handler.ChangeStatus(cr.Message.Value),
+                  var t when t == _kafka.Topic.RescueMap => handler.HandleMessageAsync(cr.Message.Value),
+                  var t when t == _kafka.Topic.AddRescue => handler.AddRescue(cr.Message.Value),
+                  // var t when t == _kafka.Topic.AddRescue => HandleAddRescue(),
+                  _ => Task.CompletedTask
+               });
+
             }
 
             consumer.Commit(cr);

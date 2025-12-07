@@ -31,4 +31,11 @@ public class UserOnMapController : ControllerBase
       await _kafka.ProduceAsync(req, _settings.Topic.AddRescue);
       return Ok(req);
    }
+
+   [HttpPost("updateStatus")]
+   public async Task<IActionResult> UpdateStatus(UpdateStatusRescue req)
+   {
+      await _kafka.ProduceAsync(req, _settings.Topic.UpdateRescue);
+      return Ok(req);
+   }
 }

@@ -10,4 +10,5 @@ public class KafkaTopics
 {
     public string RescueMap { get; set; } = null!;
     public string AddRescue { get; set; } = null!;
+    public string UpdateRescue { get; set; } = null!;
 }
