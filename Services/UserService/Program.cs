@@ -19,10 +19,24 @@ var builder = WebApplication.CreateBuilder(args);
 
    builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
    builder.Services.AddScoped<IRescueRepository, RescueRepository>();
+
+   builder.Services.AddCors(options =>
+{
+   options.AddPolicy("AllowFrontend",
+       policy =>
+       {
+          policy
+              .WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+       });
+});
 }
 
 var app = builder.Build();
 {
+   app.UseCors("AllowFrontend");
    app.MapControllers();
    app.Run();
 }

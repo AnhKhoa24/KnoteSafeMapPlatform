@@ -1,5 +1,5 @@
 
-   ///version: 1.0.2
+///version: 1.0.2
 namespace UserService.Models;
 
 public class RecueUserOnMap
@@ -10,8 +10,10 @@ public class RecueUserOnMap
    public double Longitude { get; set; }
    public bool IsOnline { get; set; }
    public string? TypeUser { get; set; }
-   public string? ConnectionId {get; set;}
+   public bool? Verified { get; set; } = false;
+   public string? ConnectionId { get; set; }
    public DateTime? OnlineAt { get; set; }
    public DateTime? OfflineAt { get; set; }
    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
 }

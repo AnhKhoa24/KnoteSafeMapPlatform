@@ -122,6 +122,9 @@ namespace UserService.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool?>("Verified")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.ToTable("RecueUserOnMaps", (string)null);

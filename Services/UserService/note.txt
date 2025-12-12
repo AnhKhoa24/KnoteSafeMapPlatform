@@ -12,4 +12,4 @@ host.docker.internal
 
 
 ////Deloy
-dotnet ef database update 20251201080207_Update_Rescue_v1 --context UserContext -- --environment Deloy
+dotnet ef database update 20251209132223_Update_RecueUserOnMap_v1 --context UserContext -- --environment Deloy

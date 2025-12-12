@@ -23,6 +23,35 @@ public class KafkaConsumerService
       _http = http;
       _config = config;
    }
+   public async Task SendMessge(string message)
+   {
+      var req = JsonSerializer.Deserialize<SendMessageReq>(message);
+      _logger.LogInformation("Processing message: {msg}", req);
+      var newMsg = new InboxMessage
+      {
+         Id = req!.Id.ToGuid(),
+         SenderId = req.SenderId.ToGuid(),
+         ReceiverId = req.ReceiverId.ToGuid(),
+         Content = req.Content,
+         Seen = false,
+         SeenAt = req.SeenAt,
+         CreatedAt = req.CreatedAt
+      };
+      await _context.InboxMessages.AddAsync(newMsg);
+      await _context.SaveChangesAsync();
+
+      var kafkaConfig = new KafkaSettings();
+         _config.GetSection("Kafka").Bind(kafkaConfig);
+      var userIds = new List<Guid>(){newMsg.ReceiverId};
+      var sender = await _context.Users.FirstOrDefaultAsync(s => s.Id == newMsg.SenderId);
+
+      var msg = new
+      {
+         newMsg, sender
+      };
+
+      await SendMsg(msg, userIds, kafkaConfig.Topic.InboxMessage);
+   }
    public async Task AddRescue(string message)
    {
       var req = JsonSerializer.Deserialize<RescueRequest>(message);

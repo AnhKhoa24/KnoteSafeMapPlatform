@@ -32,19 +32,20 @@ public class InboxMessageController : ControllerBase
           .Where(s =>
               (s.SenderId == senderId && s.ReceiverId == receiverId) ||
               (s.SenderId == receiverId && s.ReceiverId == senderId))
-          .OrderBy(s => s.CreatedAt)
+          .OrderByDescending(s => s.CreatedAt)
           .ToListAsync();
       return Ok(messages);
    }
    [HttpPost]
    public async Task<IActionResult> SendMessage(SendMessageReq req)
    {
-      var message = new InboxMessage{
-        SenderId = req.senderId.ToGuid(),
-        ReceiverId = req.receiverId.ToGuid(),
-        Content = req.content,
+      var message = new InboxMessage
+      {
+         SenderId = req.senderId.ToGuid(),
+         ReceiverId = req.receiverId.ToGuid(),
+         Content = req.content,
       };
-      await _kafka.ProduceAsync(message, _settings.Topic.UpdateRescue);
+      await _kafka.ProduceAsync(message, _settings.Topic.InboxMessage);
       return Ok(message);
    }
 }
