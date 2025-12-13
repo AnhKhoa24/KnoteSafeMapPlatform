@@ -38,4 +38,11 @@ public class UserOnMapController : ControllerBase
       await _kafka.ProduceAsync(req, _settings.Topic.UpdateRescue);
       return Ok(req);
    }
+
+   [HttpPost("updateLocation")]
+   public async Task<IActionResult> UpdateLocation(UserLocationUpRequest req)
+   {
+      await _kafka.ProduceAsync(req, _settings.Topic.Location);
+      return Ok(req);
+   }
 }

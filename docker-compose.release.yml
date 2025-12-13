@@ -162,7 +162,7 @@ services:
 # ============================================================
 # ---Rescue Map Consumer--------------------------------------
 # ============================================================
-  rescuemap.consumer:
+  rescuemap.consumer_01:
       container_name: 01_RescueMap.Consumer
       build:
          context: ./Services/RescueMap.Consumer
@@ -173,6 +173,38 @@ services:
          - proxybackend
       restart: always
 
+  rescuemap.consumer_02:
+      container_name: 02_RescueMap.Consumer
+      build:
+         context: ./Services/RescueMap.Consumer
+         dockerfile: Dockerfile
+      environment:
+         - ASPNETCORE_ENVIRONMENT=Production
+      networks:
+         - proxybackend
+      restart: always
+
+  rescuemap.consumer_03:
+      container_name: 03_RescueMap.Consumer
+      build:
+         context: ./Services/RescueMap.Consumer
+         dockerfile: Dockerfile
+      environment:
+         - ASPNETCORE_ENVIRONMENT=Production
+      networks:
+         - proxybackend
+      restart: always
+
+  rescuemap.consumer_04:
+      container_name: 04_RescueMap.Consumer
+      build:
+         context: ./Services/RescueMap.Consumer
+         dockerfile: Dockerfile
+      environment:
+         - ASPNETCORE_ENVIRONMENT=Production
+      networks:
+         - proxybackend
+      restart: always
 
 
 # ============================================================

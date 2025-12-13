@@ -12,4 +12,5 @@ public class KafkaTopics
     public string AddRescue { get; set; } = null!;
     public string UpdateRescue { get; set; } = null!;
     public string InboxMessage { get; set; } = null!;
+    public string Location { get; set; } = null!;
 }

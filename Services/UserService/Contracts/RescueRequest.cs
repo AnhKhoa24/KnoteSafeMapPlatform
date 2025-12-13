@@ -1,5 +1,5 @@
 namespace UserService.Contracts;
 
-public record RescueRequest(string RescueUserId, string VictimUserId, double DistanceValue, string DistanceUnit, string Route);
+public record RescueRequest(string FromUserId, string ToUserId, string? Route);
 
-public record UpdateStatusRescue(string rescueId, string? status, bool? confirm);
+public record UpdateStatusRescue(string RescueId, bool IsNext, string? CancelReason);

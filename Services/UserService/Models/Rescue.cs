@@ -1,6 +1,4 @@
 // Version 1.0.2
-using Microsoft.Extensions.Configuration.UserSecrets;
-
 namespace UserService.Models;
 
 public class Rescue
@@ -19,17 +17,30 @@ public class Rescue
    public string? CancelReason { get; set; }
    public DateTime? UpdatedAt { get; set; }
    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-   public double? DistanceValue {get; set; }
-   public string? DistanceUnit {get; set; }
-   public string? Route {get; set;}
-   public bool? Confirm {get; set;}
-   public DateTime? ConfirmAt {get; set;}
+   public double? DistanceValue { get; set; }
+   public string? DistanceUnit { get; set; }
+   public string? Route { get; set; }
+   public bool? Confirm { get; set; }
+   public DateTime? ConfirmAt { get; set; }
 }
 
-public class RescueStatus
+public enum RescueStatus
 {
-   public const string Pending = "Pending";
-   public const string InProgress = "InProgress";
-   public const string Success = "Success";
-   public const string Cancel = "Cancel";
+   RequestedByRescuer,
+   RequestedByVictim,
+   AcceptedByRescuer,
+   AcceptedByVictim,
+   EnRoute,
+   Arrived,
+   Completed,
+   Cancelled,
+   Unknown,
+}
+
+public enum RescueEvent
+{
+   Accept,
+   Cancel,
+   Arrive,
+   Complete
 }

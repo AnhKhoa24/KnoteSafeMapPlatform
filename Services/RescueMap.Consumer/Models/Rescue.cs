@@ -24,10 +24,23 @@ public class Rescue
    public DateTime? ConfirmAt {get; set;}
 }
 
-public class RescueStatus
+public enum RescueStatus
 {
-   public const string Pending = "Pending";
-   public const string InProgress = "InProgress";
-   public const string Success = "Success";
-   public const string Cancel = "Cancel";
+   RequestedByRescuer,
+   RequestedByVictim,
+   AcceptedByRescuer,
+   AcceptedByVictim,
+   EnRoute,
+   Arrived,
+   Completed,
+   Cancelled,
+   Unknown,
+}
+
+public enum RescueEvent
+{
+   Accept,
+   Cancel,
+   Arrive,
+   Complete
 }

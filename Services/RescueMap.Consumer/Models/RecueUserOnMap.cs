@@ -13,3 +13,10 @@ public class RecueUserOnMap
    public DateTime? OfflineAt { get; set; }
    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+
+public class TypeUser
+{
+   public const string Rescuer = "rescuer";
+   public const string Victim = "victim";
+} 

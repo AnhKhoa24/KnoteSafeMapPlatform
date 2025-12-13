@@ -62,7 +62,6 @@ public class UserOnMapInfomationController : ControllerBase
 
              return new
              {
-                // RecueUserOnMaps fields
                 item.Id,
                 item.UserId,
                 item.Latitude,
@@ -74,12 +73,8 @@ public class UserOnMapInfomationController : ControllerBase
                 item.OnlineAt,
                 item.OfflineAt,
                 item.CreatedAt,
-
-                // Distance fields
                 Distance = value,
                 DistanceUnit = unit,
-
-                // Flatten user info (không wrapper User = {...})
                 FirstName = user?.FirstName,
                 LastName = user?.LastName,
                 Username = user?.Username,

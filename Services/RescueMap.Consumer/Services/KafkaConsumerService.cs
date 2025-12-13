@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Dynamic;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -23,6 +24,55 @@ public class KafkaConsumerService
       _http = http;
       _config = config;
    }
+   public async Task UpdateLocation(string message)
+   {
+      var req = JsonSerializer.Deserialize<UpdateLocation>(message);
+      _logger.LogInformation("Processing message: {msg}", req);
+      if (req is null) return;
+
+      var kafkaConfig = new KafkaSettings();
+      _config.GetSection("Kafka").Bind(kafkaConfig);
+
+      var userRescueMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == req.UserId.ToGuid());
+      if (userRescueMap is null) return;
+
+      if (userRescueMap.TypeUser is TypeUser.Rescuer)
+      {
+         var rescue = await _context.Rescues.FirstOrDefaultAsync(s => s.RescueUserId == req.UserId.ToGuid());
+         if (rescue is null) return;
+         var victim = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == rescue.VictimUserId);
+         if (victim is null) return;
+
+         var (distanceValue, distanceUnit) = Distance.Distance2Point(req.Latitude, req.Longitude, victim.Latitude, victim.Longitude);
+         double newDist = distanceUnit switch
+         {
+            "km" => distanceValue * 1000,
+            _ => distanceValue
+         };
+         double oldDist = rescue.DistanceUnit switch
+         {
+            "km" => rescue.DistanceValue ?? 0 * 1000,
+            _ => rescue.DistanceValue ?? 0
+         };
+
+         if (newDist <= oldDist / 2)
+         {
+            var noti = new
+            {
+               Rescuer = req,
+               VictimId = victim,
+               newDist = (distanceValue, distanceUnit),
+               oldDist = (rescue.DistanceValue, rescue.DistanceUnit)
+            };
+            var userIds = new List<Guid>() { victim.UserId };
+            await SendMsg(noti, userIds, kafkaConfig.Topic.Location);
+         }
+      }
+      else if (userRescueMap.TypeUser is TypeUser.Victim)
+      {
+
+      }
+   }
    public async Task SendMessge(string message)
    {
       var req = JsonSerializer.Deserialize<SendMessageReq>(message);
@@ -41,13 +91,14 @@ public class KafkaConsumerService
       await _context.SaveChangesAsync();
 
       var kafkaConfig = new KafkaSettings();
-         _config.GetSection("Kafka").Bind(kafkaConfig);
-      var userIds = new List<Guid>(){newMsg.ReceiverId};
+      _config.GetSection("Kafka").Bind(kafkaConfig);
+      var userIds = new List<Guid>() { newMsg.ReceiverId };
       var sender = await _context.Users.FirstOrDefaultAsync(s => s.Id == newMsg.SenderId);
 
       var msg = new
       {
-         newMsg, sender
+         newMsg,
+         sender
       };
 
       await SendMsg(msg, userIds, kafkaConfig.Topic.InboxMessage);
@@ -57,33 +108,70 @@ public class KafkaConsumerService
       var req = JsonSerializer.Deserialize<RescueRequest>(message);
       if (req is null) return;
 
-      var rescueUser = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.RescueUserId.ToGuid());
-      var victimUser = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.VictimUserId.ToGuid());
+      var typeUserReq = await _context.RecueUserOnMaps.FirstOrDefaultAsync(c => c.UserId == req.FromUserId.ToGuid());
+      if (typeUserReq is null) return;
 
-      if (rescueUser is null || victimUser is null)
+      if (typeUserReq.TypeUser == TypeUser.Rescuer)
       {
-         return;
+         var rescuer = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.FromUserId.ToGuid());
+         var victim = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.ToUserId.ToGuid());
+         if (rescuer is null || victim is null) return;
+
+         var victimOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(c => c.UserId == victim.Id);
+         if (victimOnMap is null) return;
+         var (distanceValue, distanceUnit) = Distance.Distance2Point(typeUserReq.Latitude, typeUserReq.Longitude, victimOnMap.Latitude, victimOnMap.Longitude);
+
+         var newRescue = new Rescue
+         {
+            RescueUserId = rescuer.Id,
+            RescueUserName = $"{rescuer.LastName} {rescuer.FirstName}",
+            RescueUserPhone = rescuer.Phone,
+            RescueUserMail = rescuer.Email,
+            VictimUserId = victim.Id,
+            VictimUserName = $"{victim.LastName} {victim.FirstName}",
+            VictimUserPhone = victim.Phone,
+            VictimUserMail = victim.Email,
+            Status = RescueStatus.RequestedByRescuer.ToString(),
+            DistanceValue = distanceValue,
+            DistanceUnit = distanceUnit,
+            Route = req.Route
+         };
+
+         await _context.Rescues.AddAsync(newRescue);
+         await _context.SaveChangesAsync();
+         await SendMessage(newRescue);
       }
-      var newRescue = new Rescue
-      {
-         RescueUserId = rescueUser.Id,
-         RescueUserName = $"{rescueUser.LastName} {rescueUser.FirstName}",
-         RescueUserPhone = rescueUser.Phone,
-         RescueUserMail = rescueUser.Email,
-         VictimUserId = victimUser.Id,
-         VictimUserName = $"{victimUser.LastName} {victimUser.FirstName}",
-         VictimUserPhone = victimUser.Phone,
-         VictimUserMail = victimUser.Email,
-         Status = RescueStatus.Pending,
-         DistanceValue = req.DistanceValue,
-         DistanceUnit = req.DistanceUnit,
-         Route = req.Route
-      };
 
-      await _context.Rescues.AddAsync(newRescue);
-      await _context.SaveChangesAsync();
-      await SendMessage(newRescue);
-      return;
+      else if (typeUserReq.TypeUser == TypeUser.Victim)
+      {
+         var rescuer = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.ToUserId.ToGuid());
+         var victim = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.FromUserId.ToGuid());
+         if (rescuer is null || victim is null) return;
+
+         var rescuerOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(c => c.UserId == rescuer.Id);
+         if (rescuerOnMap is null) return;
+         var (distanceValue, distanceUnit) = Distance.Distance2Point(typeUserReq.Latitude, typeUserReq.Longitude, rescuerOnMap.Latitude, rescuerOnMap.Longitude);
+
+         var newRescue = new Rescue
+         {
+            RescueUserId = rescuer.Id,
+            RescueUserName = $"{rescuer.LastName} {rescuer.FirstName}",
+            RescueUserPhone = rescuer.Phone,
+            RescueUserMail = rescuer.Email,
+            VictimUserId = victim.Id,
+            VictimUserName = $"{victim.LastName} {victim.FirstName}",
+            VictimUserPhone = victim.Phone,
+            VictimUserMail = victim.Email,
+            Status = RescueStatus.RequestedByVictim.ToString(),
+            DistanceValue = distanceValue,
+            DistanceUnit = distanceUnit,
+            Route = req.Route
+         };
+
+         await _context.Rescues.AddAsync(newRescue);
+         await _context.SaveChangesAsync();
+         await SendMessage(newRescue);
+      }
    }
 
    public async Task HandleMessageAsync(string message)
@@ -109,26 +197,42 @@ public class KafkaConsumerService
          _logger.LogInformation("This user is not exits!");
       }
    }
+
    public async Task ChangeStatus(string message)
    {
       var req = JsonSerializer.Deserialize<UpdateStatusRescue>(message);
       if (req is null) return;
 
-      var rescue = await _context.Rescues.FirstOrDefaultAsync(s => s.Id == req.rescueId.ToGuid());
-      if (rescue is not null)
+      var rescue = await _context.Rescues.FirstOrDefaultAsync(s => s.Id == req.RescueId.ToGuid());
+      if (rescue is null) return;
+
+
+      var currentStatus = rescue.Status.ToEnum();
+      if (currentStatus is RescueStatus.Unknown) return;
+      if (currentStatus is RescueStatus.Completed or RescueStatus.Cancelled) return;
+
+      if (req.IsNext)
       {
-         rescue.Status = req.status ?? rescue.Status;
-         rescue.UpdatedAt = DateTime.UtcNow;
-         rescue.Confirm = req.confirm ?? rescue.Confirm;
-         rescue.ConfirmAt = req.confirm != null ? DateTime.UtcNow : rescue.ConfirmAt;
-         await _context.SaveChangesAsync();
-
-         var kafkaConfig = new KafkaSettings();
-         _config.GetSection("Kafka").Bind(kafkaConfig);
-         var userIds = new List<Guid>(){rescue.RescueUserId, rescue.VictimUserId};
-
-         await SendMsg(rescue, userIds, kafkaConfig.Topic.UpdateRescue);
+         var nextStatus = RescueLogical.Transit(currentStatus, RescueEvent.Accept);
+         if (nextStatus is RescueStatus.Unknown) return;
+         rescue.Status = nextStatus.ToString();
       }
+      else
+      {
+         var nextStatus = RescueLogical.Transit(currentStatus, RescueEvent.Cancel);
+         if (nextStatus is RescueStatus.Unknown) return;
+         rescue.Status = nextStatus.ToString();
+         rescue.CancelReason = req.CancelReason;
+      }
+
+      rescue.UpdatedAt = DateTime.UtcNow;
+      await _context.SaveChangesAsync();
+
+      var kafkaConfig = new KafkaSettings();
+      _config.GetSection("Kafka").Bind(kafkaConfig);
+      var userIds = new List<Guid>() { rescue.RescueUserId, rescue.VictimUserId };
+
+      await SendMsg(rescue, userIds, kafkaConfig.Topic.UpdateRescue);
    }
    private async Task SendMsg(Object message, List<Guid> userIds, string eventName, string typeConnection = "rescuemap")
    {
