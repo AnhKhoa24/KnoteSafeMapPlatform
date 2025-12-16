@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using UserService.Context;
 using Microsoft.EntityFrameworkCore;
 using UserService.Utils;
+using UserService.Services;
 
 namespace UserService.Controllers;
 
@@ -10,82 +11,19 @@ namespace UserService.Controllers;
 public class UserOnMapInfomationController : ControllerBase
 {
    private readonly UserContext _context;
+   private readonly IRescueRepository _repo;
 
-   public UserOnMapInfomationController(UserContext context)
+   public UserOnMapInfomationController(UserContext context, IRescueRepository repo)
    {
       _context = context;
+      _repo = repo;
    }
 
    [HttpGet("recentRescue")]
-   public async Task<IActionResult> RecentRescue(Guid userId, double radius, string type)
+   public async Task<IActionResult> RecentRescue(Guid userId, double radius, string type, int page = 1, int pageSize = 20)
    {
-      var selected = await _context.RecueUserOnMaps
-      .FirstAsync(x => x.UserId == userId);
-      var result = await _context.RecueUserOnMaps
-         .FromSqlInterpolated($@"
-    WITH cte AS (
-        SELECT r.*,
-            (6371 * acos(
-                LEAST(1, GREATEST(-1,
-                    cos(radians({selected.Latitude}))
-                    * cos(radians(r.""Latitude""))
-                    * cos(radians(r.""Longitude"") - radians({selected.Longitude}))
-                    + sin(radians({selected.Latitude})) * sin(radians(r.""Latitude""))
-                ))
-            )) AS distance
-        FROM ""RecueUserOnMaps"" r
-        WHERE r.""UserId"" != {userId} AND r.""TypeUser"" = {type}
-    )
-    SELECT *
-    FROM cte
-    WHERE distance <= {radius}
-    ORDER BY distance;
-")
-       .ToListAsync();
-
-      var userIds = result.Select(x => x.UserId).ToList();
-      var users = await _context.Users
-          .Where(u => userIds.Contains(u.Id))
-          .ToListAsync();
-
-      var resultDto = result
-          .Select(item =>
-          {
-             var (value, unit) = Distance.Distance2Point(
-           selected.Latitude,
-           selected.Longitude,
-           item.Latitude,
-           item.Longitude
-       );
-
-             var user = users.FirstOrDefault(u => u.Id == item.UserId);
-
-             return new
-             {
-                item.Id,
-                item.UserId,
-                item.Latitude,
-                item.Longitude,
-                item.IsOnline,
-                item.TypeUser,
-                item.Verified,
-                item.ConnectionId,
-                item.OnlineAt,
-                item.OfflineAt,
-                item.CreatedAt,
-                Distance = value,
-                DistanceUnit = unit,
-                FirstName = user?.FirstName,
-                LastName = user?.LastName,
-                Username = user?.Username,
-                Email = user?.Email,
-                Phone = user?.Phone,
-                Picture = user?.Picture
-             };
-          })
-          .ToList();
-
-      return Ok(resultDto);
+      var result = await _repo.GetRecentUser(userId, radius, type, page, pageSize);
+      return Ok(result);
    }
 
    [HttpGet]

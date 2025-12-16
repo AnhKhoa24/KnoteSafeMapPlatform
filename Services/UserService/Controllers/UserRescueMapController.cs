@@ -19,31 +19,44 @@ public class UserRescueMapController : ControllerBase
    [HttpGet]
    public async Task<IActionResult> GetUserOnMap(Guid userId)
    {
-      var usersOnMap = await _context.RecueUserOnMaps.Where(s => s.IsOnline == true && s.UserId != userId).ToListAsync();
+      var usersOnMap = await _context.RecueUserOnMaps
+         .Where(s => s.IsOnline == true && s.UserId != userId && s.OnStatus == true)
+         .ToListAsync();
       return Ok(usersOnMap);
    }
    [HttpPost]
    public async Task<IActionResult> JoinNewUserOnMap(JoinNewUserOnMap req)
    {
-      var userId = req.userId.ToGuid();
-      var userOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(f => f.UserId == userId);
+      if (req is { latitude: not null, longitude: not null } &&
+      req is not { latitude: >= -90 and <= 90, longitude: >= -180 and <= 180 })
+      {
+         return Problem("Invalid coordinate");
+      }
+      var userOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(f => f.UserId == req.userId.ToGuid());
       if (userOnMap is not null)
       {
          userOnMap.IsOnline = true;
-         userOnMap.Latitude = req.latitude;
-         userOnMap.Longitude = req.longitude;
+         userOnMap.Latitude = req.latitude ?? userOnMap.Latitude;
+         userOnMap.Longitude = req.longitude ?? userOnMap.Longitude;
          userOnMap.OnlineAt = DateTime.UtcNow;
          await _context.SaveChangesAsync();
          return Ok(userOnMap);
       }
       else
       {
+         if (req is not { latitude: not null, longitude: not null })
+         {
+            return Problem(
+                detail: "New user must provide latitude and longitude",
+                statusCode: StatusCodes.Status409Conflict
+            );
+         }
          var newUserOnMap = new RecueUserOnMap
          {
-            UserId = userId,
-            Latitude = req.latitude,
-            Longitude = req.longitude,
-            TypeUser = req.typeUser,
+            UserId = req.userId.ToGuid(),
+            Latitude = (double)req.latitude,
+            Longitude = (double)req.longitude,
+            TypeUser = TypeUser.victim.ToString(),
             OnlineAt = DateTime.UtcNow,
             IsOnline = true
          };

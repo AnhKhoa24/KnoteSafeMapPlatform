@@ -113,6 +113,9 @@ namespace UserService.Migrations
                     b.Property<DateTime?>("OfflineAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool?>("OnStatus")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("OnlineAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -121,9 +124,6 @@ namespace UserService.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
-
-                    b.Property<bool?>("Verified")
-                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 

@@ -1,12 +1,12 @@
-using System.Diagnostics;
-using System.Dynamic;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Rescuemap.consumer.Context;
 using Rescuemap.consumer.Models;
 using Rescuemap.consumer.Utils;
+using Microsoft.AspNetCore.WebUtilities;
+using Rescuemap.consumer.Contracts;
+
 
 namespace Rescuemap.consumer.Services;
 
@@ -26,6 +26,7 @@ public class KafkaConsumerService
    }
    public async Task UpdateLocation(string message)
    {
+      await Task.CompletedTask;
       var req = JsonSerializer.Deserialize<UpdateLocation>(message);
       _logger.LogInformation("Processing message: {msg}", req);
       if (req is null) return;
@@ -36,42 +37,42 @@ public class KafkaConsumerService
       var userRescueMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == req.UserId.ToGuid());
       if (userRescueMap is null) return;
 
-      if (userRescueMap.TypeUser is TypeUser.Rescuer)
-      {
-         var rescue = await _context.Rescues.FirstOrDefaultAsync(s => s.RescueUserId == req.UserId.ToGuid());
-         if (rescue is null) return;
-         var victim = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == rescue.VictimUserId);
-         if (victim is null) return;
+      // if (userRescueMap.TypeUser is TypeUser.ToString())
+      // {
+      //    var rescue = await _context.Rescues.FirstOrDefaultAsync(s => s.RescueUserId == req.UserId.ToGuid());
+      //    if (rescue is null) return;
+      //    var victim = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == rescue.VictimUserId);
+      //    if (victim is null) return;
 
-         var (distanceValue, distanceUnit) = Distance.Distance2Point(req.Latitude, req.Longitude, victim.Latitude, victim.Longitude);
-         double newDist = distanceUnit switch
-         {
-            "km" => distanceValue * 1000,
-            _ => distanceValue
-         };
-         double oldDist = rescue.DistanceUnit switch
-         {
-            "km" => rescue.DistanceValue ?? 0 * 1000,
-            _ => rescue.DistanceValue ?? 0
-         };
+      //    var (distanceValue, distanceUnit) = Distance.Distance2Point(req.Latitude, req.Longitude, victim.Latitude, victim.Longitude);
+      //    double newDist = distanceUnit switch
+      //    {
+      //       "km" => distanceValue * 1000,
+      //       _ => distanceValue
+      //    };
+      //    double oldDist = rescue.DistanceUnit switch
+      //    {
+      //       "km" => rescue.DistanceValue ?? 0 * 1000,
+      //       _ => rescue.DistanceValue ?? 0
+      //    };
 
-         if (newDist <= oldDist / 2)
-         {
-            var noti = new
-            {
-               Rescuer = req,
-               VictimId = victim,
-               newDist = (distanceValue, distanceUnit),
-               oldDist = (rescue.DistanceValue, rescue.DistanceUnit)
-            };
-            var userIds = new List<Guid>() { victim.UserId };
-            await SendMsg(noti, userIds, kafkaConfig.Topic.Location);
-         }
-      }
-      else if (userRescueMap.TypeUser is TypeUser.Victim)
-      {
+      //    if (newDist <= oldDist / 2)
+      //    {
+      //       var noti = new
+      //       {
+      //          Rescuer = req,
+      //          VictimId = victim,
+      //          newDist = (distanceValue, distanceUnit),
+      //          oldDist = (rescue.DistanceValue, rescue.DistanceUnit)
+      //       };
+      //       var userIds = new List<Guid>() { victim.UserId };
+      //       await SendMsg(noti, userIds, kafkaConfig.Topic.Location);
+      //    }
+      // }
+      // else if (userRescueMap.TypeUser is TypeUser.Victim)
+      // {
 
-      }
+      // }
    }
    public async Task SendMessge(string message)
    {
@@ -111,7 +112,7 @@ public class KafkaConsumerService
       var typeUserReq = await _context.RecueUserOnMaps.FirstOrDefaultAsync(c => c.UserId == req.FromUserId.ToGuid());
       if (typeUserReq is null) return;
 
-      if (typeUserReq.TypeUser == TypeUser.Rescuer)
+      if (typeUserReq.TypeUser == TypeUser.rescuer.ToString())
       {
          var rescuer = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.FromUserId.ToGuid());
          var victim = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.ToUserId.ToGuid());
@@ -142,7 +143,7 @@ public class KafkaConsumerService
          await SendMessage(newRescue);
       }
 
-      else if (typeUserReq.TypeUser == TypeUser.Victim)
+      else if (typeUserReq.TypeUser == TypeUser.victim.ToString())
       {
          var rescuer = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.ToUserId.ToGuid());
          var victim = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.FromUserId.ToGuid());
@@ -174,31 +175,78 @@ public class KafkaConsumerService
       }
    }
 
-   public async Task HandleMessageAsync(string message)
+   public async Task UpdateUserStatus(string message)
    {
       var req = JsonSerializer.Deserialize<UpdateUserOnMap>(message);
       if (req is null) return;
 
       _logger.LogInformation("Processing message: {msg}", req.userId);
-      var userId = req.userId.ToGuid();
-      var rescueUserOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == userId);
-      if (rescueUserOnMap is not null)
-      {
-         rescueUserOnMap.Latitude = req.latitude;
-         rescueUserOnMap.Longitude = req.longitude;
-         rescueUserOnMap.TypeUser = req.typeUser;
-         await _context.SaveChangesAsync();
-         _logger.LogInformation($"[Successfully] Updated information for {req.userId}!");
-         await SendNotification(rescueUserOnMap);
+      var rescueUserOnMap = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == req.userId.ToGuid());
+      if (rescueUserOnMap is null) return;
 
-      }
-      else
+      rescueUserOnMap.Latitude = req.latitude;
+      rescueUserOnMap.Longitude = req.longitude;
+      rescueUserOnMap.TypeUser = req.typeUser;
+      rescueUserOnMap.OnStatus = req.onStatus;
+      await _context.SaveChangesAsync();
+
+      _logger.LogInformation($"[Successfully] Updated information for {req.userId}!");
+      await SendNotification(rescueUserOnMap);
+
+
+      if (rescueUserOnMap.OnStatus == true && rescueUserOnMap.TypeUser == TypeUser.victim.ToString())
       {
-         _logger.LogInformation("This user is not exits!");
+         var recentRescuer = await GetRecentList(rescueUserOnMap.UserId.ToString());
+         if (recentRescuer is null) return;
+         List<Guid> userIds = recentRescuer
+            .Select(x => x.UserId.ToGuid())
+            .ToList();
+
+         var forMe = recentRescuer.Select(s => new
+         {
+            s.UserId,
+            s.Distance
+         }).ToList();
+
+         var msg = new
+         {
+            victim = rescueUserOnMap,
+            rescuer = forMe,
+         };
+
+         await SendMsg(msg, userIds, "recentSOS");
       }
    }
 
-   public async Task ChangeStatus(string message)
+   private async Task<List<RecentUser>?> GetRecentList(string userId, double radius = 15, string type = "rescuer", int page = 1, int pageSize = 20)
+   {
+      try
+      {
+         var baseUrl = _config["ServiceApis:UserService"];
+         var url = QueryHelpers.AddQueryString(
+            $"{baseUrl}/UserOnMapInfomation/recentRescue",
+            new Dictionary<string, string?>
+            {
+               ["userId"] = userId,
+               ["radius"] = radius.ToString(),
+               ["type"] = type,
+               ["page"] = page.ToString(),
+               ["pageSize"] = pageSize.ToString(),
+            }
+         );
+         var client = _http.CreateClient("ServiceApis");
+         var response = await client.GetAsync(url);
+         response.EnsureSuccessStatusCode();
+         return await response.Content.ReadFromJsonAsync<List<RecentUser>>();
+      }
+      catch (Exception ex)
+      {
+         _logger.LogError(ex, "GetRecentList failed");
+         return null;
+      }
+   }
+
+   public async Task ChangeRescueStatus(string message)
    {
       var req = JsonSerializer.Deserialize<UpdateStatusRescue>(message);
       if (req is null) return;

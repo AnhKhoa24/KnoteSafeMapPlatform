@@ -52,8 +52,8 @@ public class ConsumerWorker : BackgroundService
                
                await (topic switch
                {
-                  var t when t == _kafka.Topic.UpdateRescue => handler.ChangeStatus(cr.Message.Value),
-                  var t when t == _kafka.Topic.RescueMap => handler.HandleMessageAsync(cr.Message.Value),
+                  var t when t == _kafka.Topic.UpdateRescue => handler.ChangeRescueStatus(cr.Message.Value),
+                  var t when t == _kafka.Topic.RescueMap => handler.UpdateUserStatus(cr.Message.Value),
                   var t when t == _kafka.Topic.AddRescue => handler.AddRescue(cr.Message.Value),
                   var t when t == _kafka.Topic.InboxMessage => handler.SendMessge(cr.Message.Value),
                   var t when t == _kafka.Topic.Location => handler.UpdateLocation(cr.Message.Value),
