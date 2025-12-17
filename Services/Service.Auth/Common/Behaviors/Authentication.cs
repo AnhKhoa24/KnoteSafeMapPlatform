@@ -94,7 +94,7 @@ public class Authentication : IAuthentication
 
    public async Task<Result<AuthenticationResult>> Register(RegisterService authenticationRequest)
    {
-      if (await _context.Users.FirstOrDefaultAsync(f => f.Username == authenticationRequest.Email) is not null)
+      if (await _context.Users.FirstOrDefaultAsync(f => f.Email == authenticationRequest.Email) is not null)
       {
          return Result.Fail<AuthenticationResult>(new[] { new DuplicationEmailError() });
       }
@@ -103,7 +103,8 @@ public class Authentication : IAuthentication
       {
          FirstName = authenticationRequest.FirstName,
          LastName = authenticationRequest.LastName,
-         Username = authenticationRequest.Email,
+         Username = authenticationRequest.Email.Split('@')[0],
+         Email = authenticationRequest.Email,
          PasswordHash = BCrypt.Net.BCrypt.HashPassword(authenticationRequest.Password),
          Roles = Role.User.Roles.ToList()
       };

@@ -8,7 +8,6 @@
          public string LastName { get; set; } = null!;
          public string Username { get; set; } = null!;
          public string PasswordHash { get; set; } = null!;
-         // public string[] Roles { get; set; } = Array.Empty<string>();
          public List<string> Roles { get; set; } = new();
          public string? Email { get; set; }
          public string? Phone { get; set; }
