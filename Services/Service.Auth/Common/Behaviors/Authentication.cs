@@ -28,7 +28,7 @@ public class Authentication : IAuthentication
    {
       var user = await _context.Users
                   .Include(u => u.RefreshTokens)
-                  .FirstOrDefaultAsync(f => f.Username == request.Username);
+                  .FirstOrDefaultAsync(f => f.Email == request.Username);
 
       if (user is null)
       {
