@@ -198,6 +198,9 @@ public class KafkaConsumerService
       {
          var recentRescuer = await GetRecentList(rescueUserOnMap.UserId.ToString());
          if (recentRescuer is null) return;
+         var victim = await _context.Users.FirstOrDefaultAsync(s => s.Id == rescueUserOnMap.UserId);
+         if(victim is null) return;
+
          List<Guid> userIds = recentRescuer
             .Select(x => x.UserId.ToGuid())
             .ToList();
@@ -205,12 +208,19 @@ public class KafkaConsumerService
          var forMe = recentRescuer.Select(s => new
          {
             s.UserId,
-            s.Distance
+            s.Distance,
+            s.DistanceUnit
          }).ToList();
 
          var msg = new
          {
-            victim = rescueUserOnMap,
+            victim = new
+            {
+               victim.FirstName,
+               victim.LastName,
+               rescueUserOnMap.Latitude,
+               rescueUserOnMap.Longitude
+            },
             rescuer = forMe,
          };
 

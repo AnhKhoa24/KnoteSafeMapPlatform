@@ -19,9 +19,17 @@ namespace UserService.Context
 
       public DbSet<InboxMessage> InboxMessages { get; set; }
 
+      public DbSet<UserConnection> UserConnections { get; set; }
+
       protected override void OnModelCreating(ModelBuilder modelBuilder)
       {
          base.OnModelCreating(modelBuilder);
+         
+         modelBuilder.Entity<UserConnection>(entity =>
+         {
+            entity.ToTable("UserConnections");
+            entity.HasKey(x => x.Id);
+         });
 
          modelBuilder.Entity<InboxMessage>(entity =>
          {

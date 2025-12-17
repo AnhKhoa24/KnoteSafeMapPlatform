@@ -8,6 +8,7 @@ namespace UserService.Services;
 
 public interface IRescueRepository
 {
+   Task<TypeUser> GetUserType(Guid UserId);
    Task<List<Rescue>> GetAll(Guid userId);
    Task<List<Rescue>> GetRescue(Guid userId);
    Task<List<Rescue>> GetVictim(Guid userId);
@@ -114,6 +115,13 @@ public class RescueRepository : IRescueRepository
          .Where(s => s.RescueUserId == userId)
          .OrderByDescending(s => s.CreatedAt)
          .ToListAsync();
+   }
+
+   public async Task<TypeUser> GetUserType(Guid UserId)
+   {
+      var result = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == UserId);
+      if(result is null) return TypeUser.unknown;
+      return result.TypeUser.ToTypeUser();
    }
 
    public async Task<List<Rescue>> GetVictim(Guid userId)

@@ -16,16 +16,15 @@ public class IndividualListController : ControllerBase
    }
 
    [HttpGet]
-   public async Task<IActionResult> IndividualListByUserId(Guid userId, string type = "all")
+   public async Task<IActionResult> IndividualListByUserId(Guid userId)
    {
-      type = type.Trim().ToLowerInvariant();
-
-      return type switch
+      var userType = await _service.GetUserType(userId);
+      return userType switch
       {
-         RescueTypeSettings.All => Ok(await _service.GetAll(userId)),
-         RescueTypeSettings.Rescuer => Ok(await _service.GetRescue(userId)),
-         RescueTypeSettings.Victim => Ok(await _service.GetVictim(userId)),
-         _ => Problem("Invalid type")
+         TypeUser.unknown => Problem(title:"Not Found", statusCode: StatusCodes.Status404NotFound ),
+         TypeUser.rescuer or TypeUser.rescuer_level1 or TypeUser.rescuer_level2 => Ok(await _service.GetRescue(userId)),
+         TypeUser.victim => Ok(await _service.GetVictim(userId)),
+         _ => Problem("Invalid type for user")
       };
    }
 }

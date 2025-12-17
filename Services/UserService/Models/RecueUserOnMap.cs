@@ -22,5 +22,6 @@ public enum TypeUser
    victim,
    rescuer,
    rescuer_level1,
-   rescuer_level2
+   rescuer_level2,
+   unknown
 }
