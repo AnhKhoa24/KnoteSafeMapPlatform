@@ -9,8 +9,19 @@ public class RecueUserOnMap
    public double Longitude { get; set; }
    public bool IsOnline { get; set; }
    public string? TypeUser { get; set; }
-   public string? ConnectionId {get; set;}
+   public bool? OnStatus { get; set; } = false;
+   public string? ConnectionId { get; set; }
    public DateTime? OnlineAt { get; set; }
    public DateTime? OfflineAt { get; set; }
    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+
+public enum TypeUser
+{
+   victim,
+   rescuer,
+   rescuer_level1,
+   rescuer_level2,
+   unknown
 }

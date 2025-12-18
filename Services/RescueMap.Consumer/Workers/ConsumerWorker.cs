@@ -57,6 +57,7 @@ public class ConsumerWorker : BackgroundService
                   var t when t == _kafka.Topic.AddRescue => handler.AddRescue(cr.Message.Value),
                   var t when t == _kafka.Topic.InboxMessage => handler.SendMessge(cr.Message.Value),
                   var t when t == _kafka.Topic.Location => handler.UpdateLocation(cr.Message.Value),
+                  var t when t == _kafka.Topic.OfflineEvent => handler.OfflineBussiness(cr.Message.Value),
                   _ => Task.CompletedTask
                });
 

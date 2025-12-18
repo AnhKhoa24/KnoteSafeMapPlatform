@@ -45,4 +45,11 @@ public class UserOnMapController : ControllerBase
       await _kafka.ProduceAsync(req, _settings.Topic.Location);
       return Ok(req);
    }
+
+   [HttpPost("userOffline")]
+   public async Task<IActionResult> Offline(OfflineUserReq req)
+   {
+      await _kafka.ProduceAsync(req, _settings.Topic.OfflineEvent);
+      return Ok(req);
+   }
 }

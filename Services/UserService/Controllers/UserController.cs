@@ -24,11 +24,11 @@ public class UserController : ControllerBase
       if (user is null) return Problem(detail: "Tài khoản không tồn tại", statusCode: StatusCodes.Status404NotFound);
 
       var rescue = await _context.RecueUserOnMaps.FirstOrDefaultAsync(f => f.UserId == Id);
-      var connection = await _context.UserConnections.FirstOrDefaultAsync(f=>f.UserId == Id 
+      var connection = await _context.UserConnections.FirstOrDefaultAsync(f => f.UserId == Id
          && f.Type == TypeConnection.Notification.ToString());
 
       return Ok(new UserInformation(
-         user.Id, 
+         user.Id,
          user.FirstName,
          user.LastName,
          user.Username,
@@ -38,7 +38,7 @@ public class UserController : ControllerBase
          user.Picture,
          connection?.duration.ToDurationText(),
          user.CreatedAt,
-         rescue is null? null: new RescueOffUserInfor(
+         rescue is null ? null : new RescueOffUserInfor(
             rescue.Latitude,
             rescue.Longitude,
             rescue.TypeUser,
@@ -50,10 +50,48 @@ public class UserController : ControllerBase
       ));
    }
 
+   [HttpPost]
+   public async Task<IActionResult> RegisterRescuer(UserInformation request)
+   {
+      if (request is { FirstName: null }
+         || request is { LastName: null }
+         || request is { Email: null }
+         || request is { Phone: null })
+      {
+         return Problem("Thiếu thông tin", statusCode: StatusCodes.Status400BadRequest);
+      }
 
-   // [HttpPost]
-   // public async Task<IActionResult> RegisterRescuer()
-   // {
-      
-   // }
+      var user = await _context.Users.FirstOrDefaultAsync(s => s.Id == request.Id);
+      if (user is null) return Problem(detail: "Tài khoản không tồn tại", statusCode: StatusCodes.Status404NotFound);
+
+      user.LastName = request!.LastName!;
+      user.FirstName = request!.FirstName!;
+      user.Email = request.Email;
+      user.Phone = request.Phone;
+
+      if (request.rescueMap is not null)
+      {
+         var userOnRescue = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == request.Id);
+         if (userOnRescue is not null)
+         {
+            userOnRescue.TypeUser = request.rescueMap.TypeUser;
+            userOnRescue.OnStatus = request.rescueMap.OnStatus;
+         }
+      }
+      await _context.SaveChangesAsync();
+
+      return Ok(new UserInformation(
+         user.Id,
+         user.FirstName,
+         user.LastName,
+         user.Username,
+         user.Email,
+         user.Phone,
+         user.Provider,
+         user.Picture,
+         request.duration,
+         user.CreatedAt,
+         request.rescueMap
+      ));
+   }
 }

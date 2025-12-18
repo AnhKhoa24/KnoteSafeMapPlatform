@@ -81,6 +81,9 @@ namespace NotificationService.Migrations
                     b.Property<DateTime?>("OfflineAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool?>("OnStatus")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("OnlineAt")
                         .HasColumnType("timestamp with time zone");
 

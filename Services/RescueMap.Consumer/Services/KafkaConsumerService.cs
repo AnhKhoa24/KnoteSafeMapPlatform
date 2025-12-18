@@ -6,6 +6,8 @@ using Rescuemap.consumer.Models;
 using Rescuemap.consumer.Utils;
 using Microsoft.AspNetCore.WebUtilities;
 using Rescuemap.consumer.Contracts;
+using System.Net.Mail;
+using System.Net;
 
 
 namespace Rescuemap.consumer.Services;
@@ -199,7 +201,7 @@ public class KafkaConsumerService
          var recentRescuer = await GetRecentList(rescueUserOnMap.UserId.ToString());
          if (recentRescuer is null) return;
          var victim = await _context.Users.FirstOrDefaultAsync(s => s.Id == rescueUserOnMap.UserId);
-         if(victim is null) return;
+         if (victim is null) return;
 
          List<Guid> userIds = recentRescuer
             .Select(x => x.UserId.ToGuid())
@@ -375,6 +377,118 @@ public class KafkaConsumerService
       catch (Exception ex)
       {
          _logger.LogError(ex, "Unexpected error when sending notification.");
+      }
+   }
+
+   public async Task OfflineBussiness(string message)
+   {
+      var req = JsonSerializer.Deserialize<OfflineBussiness>(message);
+      if (req is null) return;
+
+      var user = await _context.RecueUserOnMaps.FirstOrDefaultAsync(s => s.UserId == req.UserId);
+      if (user is null) return;
+
+      var userdefault = await _context.Users.FirstOrDefaultAsync(s => s.Id == req.UserId);
+      if (userdefault is null) return;
+
+      var rescues = await _context.Rescues
+         .Where(r =>
+            (r.VictimUserId == user.UserId || r.RescueUserId == user.UserId) &&
+            r.Status != RescueStatus.Completed.ToString() &&
+            r.Status != RescueStatus.Cancelled.ToString()
+         )
+         .OrderByDescending(r => r.CreatedAt)
+         .ToListAsync();
+
+      var body = BuildRescueMailBody($"{userdefault.LastName} {userdefault.FirstName}", rescues);
+
+      await SendMailAsync(new MailRequest(
+         userdefault.Email!,
+         $"🚑 Bạn có {rescues.Count} phiên cứu hộ đang diễn ra",
+         body,
+         IsHtml: true
+      ));
+   }
+   private static string BuildRescueMailBody(string fullName, List<Rescue> rescues)
+   {
+      var rows = string.Join("", rescues.Select(r => $@"
+      <tr>
+         <td>{r.CreatedAt:dd/MM/yyyy HH:mm}</td>
+         <td>{r.RescueUserName}</td>
+         <td>{r.Status}</td>
+         <td>{r.DistanceValue?.ToString("0.##")} {r.DistanceUnit}</td>
+      </tr>
+   "));
+
+      return $@"
+   <div style='font-family:Arial,sans-serif'>
+      <h2>🚨 Cảnh báo cứu hộ</h2>
+      <p>Xin chào <b>{fullName}</b>,</p>
+
+      <p>Bạn hiện đang có <b>{rescues.Count}</b> phiên cứu hộ đang diễn ra:</p>
+
+      <table border='1' cellpadding='8' cellspacing='0'.bp style='border-collapse:collapse;width:100%'>
+         <thead style='background:#f2f2f2'>
+            <tr>
+               <th>Thời gian</th>
+               <th>Người cứu hộ</th>
+               <th>Trạng thái</th>
+               <th>Khoảng cách</th>
+            </tr>
+         </thead>
+         <tbody>
+            {rows}
+         </tbody>
+      </table>
+
+      <p style='margin-top:16px'>
+  Vui lòng mở 
+  <a href='https://khoatech.com'
+     target='_blank'
+     style='color:#2563eb;text-decoration:underline;font-weight:600'>
+     ứng dụng Rescue Map
+  </a>
+  để theo dõi chi tiết.
+</p>
+      <hr />
+      <small>RescueMap | khoatech.com – Hệ thống hỗ trợ khẩn cấp</small>
+   </div>
+   ";
+   }
+
+   private async Task SendMailAsync(MailRequest mail)
+   {
+      try
+      {
+         var smtp = new SmtpClient(
+            _config["Mail:Smtp"],
+            int.Parse(_config["Mail:Port"]!)
+         )
+         {
+            Credentials = new NetworkCredential(
+               _config["Mail:User"],
+               _config["Mail:Password"]
+            ),
+            EnableSsl = true
+         };
+
+         var message = new MailMessage
+         {
+            From = new MailAddress(_config["Mail:From"]!),
+            Subject = mail.Subject,
+            Body = mail.Body,
+            IsBodyHtml = mail.IsHtml
+         };
+
+         message.To.Add(mail.To);
+
+         await smtp.SendMailAsync(message);
+
+         _logger.LogInformation("Mail sent to {to}", mail.To);
+      }
+      catch (Exception ex)
+      {
+         _logger.LogError(ex, "SendMailAsync failed");
       }
    }
 }

@@ -31,6 +31,11 @@ builder.Services.AddNotiDbContext(builder.Configuration);
 builder.Services.AddGrpc();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddHttpClient("ServiceApis", client =>
+{
+   client.Timeout = TimeSpan.FromSeconds(10);
+});
+
 
 var app = builder.Build();
 

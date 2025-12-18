@@ -11,11 +11,15 @@ public class RescueMapHubService
 {
    private readonly NotificationContext _db;
    private readonly IHubContext<RescueMapHub> _hubContext;
+   private readonly IHttpClientFactory _http;
+   private readonly IConfiguration _config;
 
-   public RescueMapHubService(NotificationContext db, IHubContext<RescueMapHub> hubContext)
+   public RescueMapHubService(NotificationContext db, IHubContext<RescueMapHub> hubContext, IHttpClientFactory http, IConfiguration config)
    {
       _db = db;
       _hubContext = hubContext;
+      _http = http;
+      _config = config;
    }
 
    public async Task UpsertConnection(Guid userId, string connectionId)
@@ -61,9 +65,12 @@ public class RescueMapHubService
          user.OnlineAt = DateTime.UtcNow;
          user.ConnectionId = connectionId;
       }
-      await _hubContext.Clients
-          .GroupExcept(RescueSettings.GroupName, new[] { connectionId })
-          .SendAsync(RescueSettings.ActionWhenOnlineEvent, user);
+      if (user is { OnStatus: true })
+      {
+         await _hubContext.Clients
+            .GroupExcept(RescueSettings.GroupName, new[] { connectionId })
+            .SendAsync(RescueSettings.ActionWhenOnlineEvent, user);
+      }
    }
 
    public async Task OffConnectionOnRescueMap(Guid userId, string ConnectionId)
@@ -87,6 +94,34 @@ public class RescueMapHubService
           .SendAsync(RescueSettings.ActionWhenOfflineEvent, user);
 
       await _db.SaveChangesAsync();
+
+      _ = Task.Run(() => OfflineBussiness(userId)); 
    }
 
+   private async Task OfflineBussiness(Guid userId)
+   {
+      try
+      {
+         var url = _config["ServiceApis:UserService"] + "/UserOnMap/userOffline";
+         if (string.IsNullOrWhiteSpace(url))
+            throw new InvalidOperationException("SendMessage API URL is not configured");
+
+         var client = _http.CreateClient("ServiceApis");
+
+         var payload = new
+         {
+            UserId = userId
+         };
+         var response = await client.PostAsJsonAsync(url, payload);
+         if (!response.IsSuccessStatusCode)
+         {
+            var content = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"SendMsg failed: {response.StatusCode} - {content}");
+         }
+      }
+      catch (Exception)
+      {
+         Console.WriteLine($"Call to UserServiceError");
+      }
+   }
 }
