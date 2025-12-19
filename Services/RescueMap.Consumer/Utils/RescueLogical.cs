@@ -11,8 +11,10 @@ public static class RescueLogical
          (RescueStatus.RequestedByVictim, RescueEvent.Accept) => RescueStatus.AcceptedByRescuer,
          (RescueStatus.RequestedByRescuer, RescueEvent.Accept) => RescueStatus.AcceptedByVictim,
          (RescueStatus.AcceptedByVictim, RescueEvent.Accept) => RescueStatus.EnRoute,
-         (RescueStatus.EnRoute, RescueEvent.Arrive) => RescueStatus.Arrived,
-         (RescueStatus.Arrived, RescueEvent.Complete) => RescueStatus.Completed,
+         (RescueStatus.EnRoute, RescueEvent.Accept) => RescueStatus.Arrived,
+         (RescueStatus.Arrived, RescueEvent.Accept) => RescueStatus.Completed,
+         // (RescueStatus.EnRoute, RescueEvent.Arrive) => RescueStatus.Arrived,
+         // (RescueStatus.Arrived, RescueEvent.Complete) => RescueStatus.Completed,
          (var s, RescueEvent.Cancel)
                when s != RescueStatus.Completed && s != RescueStatus.Cancelled => RescueStatus.Cancelled,
          _ => RescueStatus.Unknown
