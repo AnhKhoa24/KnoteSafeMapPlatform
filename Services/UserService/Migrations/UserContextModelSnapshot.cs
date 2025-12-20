@@ -127,6 +127,9 @@ namespace UserService.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
                     b.ToTable("RecueUserOnMaps", (string)null);
                 });
 
@@ -250,6 +253,9 @@ namespace UserService.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool?>("IsTest")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -415,6 +421,17 @@ namespace UserService.Migrations
                     b.ToTable("UserNotiGroups", (string)null);
                 });
 
+            modelBuilder.Entity("UserService.Models.RecueUserOnMap", b =>
+                {
+                    b.HasOne("UserService.Models.User", "User")
+                        .WithOne("RecueUserOnMap")
+                        .HasForeignKey("UserService.Models.RecueUserOnMap", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("UserService.Models.RefreshToken", b =>
                 {
                     b.HasOne("UserService.Models.User", "User")
@@ -444,6 +461,8 @@ namespace UserService.Migrations
 
             modelBuilder.Entity("UserService.Models.User", b =>
                 {
+                    b.Navigation("RecueUserOnMap");
+
                     b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618

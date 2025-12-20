@@ -17,5 +17,7 @@
          public string? Picture { get; set; }
          public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
          public List<RefreshToken> RefreshTokens { get; set; } = new();
+         public RecueUserOnMap? RecueUserOnMap { get; set; }
+         public bool? IsTest {get; set;} = false;
       }
    }

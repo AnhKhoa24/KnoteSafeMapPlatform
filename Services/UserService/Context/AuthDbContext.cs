@@ -66,6 +66,11 @@ namespace UserService.Context
              .HasForeignKey(r => r.UserId)
              .OnDelete(DeleteBehavior.Cascade);
 
+         modelBuilder.Entity<User>()
+            .HasOne(u => u.RecueUserOnMap)
+            .WithOne(r => r.User)
+            .HasForeignKey<RecueUserOnMap>(r => r.UserId);
+
          modelBuilder.Entity<UserLocation>(entity =>
          {
             entity.ToTable("UserLocations");

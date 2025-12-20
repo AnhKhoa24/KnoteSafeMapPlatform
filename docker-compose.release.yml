@@ -49,6 +49,23 @@ services:
       - proxybackend
     restart: always
 
+
+
+# ============================================================
+# ---UTILS SERVICE (PYTHON )----------------------------------
+# ============================================================
+  test.service:
+    container_name: Test.Service
+    build:
+      context: ./Services/TestService
+      dockerfile: Dockerfile
+    ports:
+      - "5003:5003"
+    networks:
+      - proxybackend
+    restart: always
+
+
 # ============================================================
 # ---TRAFFIC MONITER PRODUCER---------------------------------
 # ============================================================
