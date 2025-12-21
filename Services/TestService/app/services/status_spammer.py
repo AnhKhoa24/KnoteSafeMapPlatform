@@ -12,6 +12,7 @@ class StatusSpammerService:
         self.tasks: List[asyncio.Task] = []
         self.source_api = GETDEMOUSER
         self.auto_stop_task: asyncio.Task | None = None
+        self.users_cache: list[dict] = []
 
 
 
@@ -67,7 +68,8 @@ class StatusSpammerService:
       users = await self.fetch_users()
       if not users:
          return "No users found from API"
-
+      
+      self.users_cache = users
       self.running = True
 
       self.tasks = [
@@ -97,6 +99,9 @@ class StatusSpammerService:
 
       self.running = False
 
+      if self.users_cache:
+         await self._force_off_all_users(self.users_cache)
+
       for task in self.tasks:
          task.cancel()
 
@@ -107,4 +112,20 @@ class StatusSpammerService:
          self.auto_stop_task = None
 
       return "Stopped spam"
+
+    async def _force_off_all_users(self, users: list[dict]):
+      tasks = []
+
+      for user in users:
+         payload = {
+               "userId": user["userId"],
+               "latitude": float(user["latitude"]),
+               "longitude": float(user["longitude"]),
+               "typeUser": user["typeUser"],
+               "onStatus": False
+         }
+         tasks.append(self.client.update_status(payload))
+
+      # chạy song song cho nhanh
+      await asyncio.gather(*tasks, return_exceptions=True)
 
