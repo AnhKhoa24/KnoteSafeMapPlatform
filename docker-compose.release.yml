@@ -66,6 +66,23 @@ services:
     restart: always
 
 
+
+# ============================================================
+# ---UTILS SERVICE (PYTHON )----------------------------------
+# ============================================================
+  vit.service:
+    container_name: vit.Service
+    build:
+      context: ./Services/VITService
+      dockerfile: Dockerfile
+    ports:
+      - "5004:5004"
+    networks:
+      - proxybackend
+    restart: always
+
+
+
 # ============================================================
 # ---TRAFFIC MONITER PRODUCER---------------------------------
 # ============================================================
@@ -101,15 +118,15 @@ services:
     networks:
       - proxybackend
     restart: always
-  traffic_moniter.comsumer_03:
-    container_name: TM.Consumer_03
-    image: traffic_moniter_consumer:latest
-    build:
-      context: ./Services/TrafficMoniter.Consumer
-      dockerfile: Dockerfile
-    networks:
-      - proxybackend
-    restart: always
+    traffic_moniter.comsumer_03:
+      container_name: TM.Consumer_03
+      image: traffic_moniter_consumer:latest
+      build:
+        context: ./Services/TrafficMoniter.Consumer
+        dockerfile: Dockerfile
+      networks:
+        - proxybackend
+      restart: always
 
 # ============================================================
 # ---TRAFFIC MONITOR------------------------------------------

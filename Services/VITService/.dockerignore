@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+.venv/
+venv/
+
+# Git
+.git/
+.gitignore
+
+# Data / assets
+*.jpg
+*.png
+*.jpeg
+*.mp4
+*.avi
+*.zip
+*.tar
+*.tar.gz
+
+# Logs
+*.log
+logs/
+
+# Node (nếu có)
+node_modules/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
